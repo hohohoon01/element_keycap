@@ -89,12 +89,12 @@ h1,h2,h3{margin:0;line-height:1.15}
 
 <!-- ============ 2. 메이커 ============ -->
 <style>
-#maker{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;padding:18px clamp(14px,2.4vw,28px) 28px;max-width:1400px;margin:auto}
+#maker{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;padding:18px clamp(14px,2.4vw,28px) 110px;max-width:1400px;margin:auto}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
 .tab{flex:1;height:58px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:18px}
 .tab[aria-selected=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
 .panel{background:var(--card);border-radius:24px;padding:clamp(16px,2vw,24px);border:2px solid var(--line);min-height:560px}
-aside.mine{position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:0!important;background:var(--aqua);color:#0E3B43;border-radius:24px;padding:18px}
+aside.mine{position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain;background:var(--aqua);color:#0E3B43;border-radius:24px;padding:18px}
 .mine h3{font-size:20px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .mine h3 span{font:600 15px/1 'Pretendard Variable',sans-serif;opacity:.7;margin-left:auto}
 .slots{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;background:#fff;border-radius:20px;padding:14px}
@@ -109,7 +109,12 @@ aside.mine{position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 28
 .emo button{height:44px;border-radius:12px;background:#fff;font-size:24px}
 .row2{display:flex;gap:8px;margin-top:8px}
 .row2 button{flex:1;height:46px;border-radius:12px;background:#fff;font-weight:700;font-size:15px}
-.save{position:sticky;bottom:0;border:10px solid var(--aqua);border-width:10px 0 14px;box-sizing:content-box;background-clip:padding-box;width:100%;height:60px;border-radius:16px;background:var(--coral);color:#fff;font-weight:800;font-size:20px;margin-top:12px;box-shadow:0 5px 0 #D9584A}
+.sbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:10px clamp(14px,2.4vw,28px) calc(12px + env(safe-area-inset-bottom));background:light-dark(#F4FBFBee,#0B2328ee);border-top:2px solid var(--line);backdrop-filter:blur(6px)}
+.sbar .fc{font-weight:800;font-size:17px}
+.sbar .fc i{font-style:normal;color:var(--coral)}
+.save{height:58px;padding:0 30px;border-radius:16px;background:var(--coral);color:#fff;font-weight:800;font-size:20px;box-shadow:0 5px 0 #D9584A;white-space:nowrap}
+.save:active{transform:translateY(3px);box-shadow:0 2px 0 #D9584A}
+.save.wait{background:#9FB5B6;box-shadow:0 5px 0 #7FA0A2}
 @media(max-width:900px){#maker{grid-template-columns:1fr}aside.mine{position:static;order:-1}.slots{grid-template-columns:repeat(4,1fr)}}
 </style>
 <main id="maker" class="hide">
@@ -132,8 +137,8 @@ aside.mine{position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 28
       <div class="emo" id="emo"></div>
       <div class="row2"><button id="pickEl">🧪 원소 고르기</button><button id="clearSlot">지우기</button></div>
     </div>
-    <button class="save" id="saveBtn">다 만들었어요 → 작품 설명서</button>
   </aside>
+  <div class="sbar"><span class="fc" id="fillCnt"></span><button class="save" id="saveBtn">다 만들었어요 → 작품 설명서 쓰기 ✍️</button></div>
 </main>
 
 <!-- ============ 2-1. 작품 설명서 ============ -->
@@ -604,6 +609,8 @@ function renderSlots(){
     if(more)$("altBtn").onclick=()=>{st.si=(st.si+1)%st.splits.length;fillSymbols(st.splits[st.si],st.word,st.splits,st.si)};
   }else wb.innerHTML="";
   $("toolTitle").textContent=`${st.sel+1}번 칸 꾸미기`;
+  const n=st.slots.filter(Boolean).length;
+  $("fillCnt").innerHTML=n<4?`키캡 <i>${n}</i>/4칸 채웠어요`:"4칸 완성! 👉";$("saveBtn").classList.toggle("wait",n<4);
 }
 $("slots").onclick=e=>{const b=e.target.closest(".slot");if(!b)return;st.sel=+b.dataset.i;renderSlots()};
 $("emo").innerHTML=EMOJI.map(c=>`<button data-c="${c}">${c}</button>`).join("");
