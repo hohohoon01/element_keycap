@@ -279,6 +279,82 @@ aside.mine{position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 28
   <button class="ghost" id="homeBtn2">처음 화면으로</button>
   <p class="demo" id="demoNote">지금은 서버 주소가 없어서 구글 시트에는 저장되지 않아요.</p>
 </main>
+<!-- ============ 3. 선생님 / A4 ============ -->
+<style>
+#teacher{max-width:1200px;margin:auto;padding:22px clamp(14px,2.4vw,28px) 40px}
+#teacher h2{font-size:clamp(26px,3vw,36px)}
+.tlog{max-width:440px;margin:60px auto;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:28px;text-align:center}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.tbar .sp{flex:1}
+.cls{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.ccard{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;text-align:left;display:grid;gap:6px}
+.ccard b{font:700 30px/1 var(--fd)}
+.ccard .n{font-size:17px;font-weight:700}
+.tag{display:inline-block;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:800;background:var(--aqua-l);justify-self:start}
+.tag.done{background:var(--deep);color:#fff}
+.stu{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+.srow{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.srow .no{font:700 20px/1 var(--fd);text-align:center;grid-row:span 2}
+.srow .nm{font-weight:800}
+.srow .cp{display:grid;grid-template-columns:repeat(4,40px);gap:5px}
+.srow.miss{border-style:dashed;opacity:.65}
+.act{display:flex;flex-wrap:wrap;gap:10px}
+.act .go{background:var(--coral);color:#fff;border-radius:14px;padding:14px 20px;font-weight:800;font-size:17px;box-shadow:0 4px 0 #D9584A}
+#print{padding:18px 12px 40px}
+.ptips{max-width:210mm;margin:0 auto 14px;background:var(--aqua);color:#0E3B43;border-radius:18px;padding:14px 18px;font-size:15px}
+.ptips b{font-size:17px}.ptips ul{margin:6px 0 10px;padding-left:20px}
+.pwrap{overflow-x:auto}
+.a4{width:210mm;min-height:297mm;margin:auto;background:#fff;color:#000;padding:10mm;box-shadow:0 6px 30px #0E3B4333}
+.a4 .hd{display:flex;align-items:flex-end;gap:6mm;border-bottom:.3mm solid #000;padding-bottom:2mm;margin-bottom:5mm;font:600 3.4mm/1.3 'Pretendard Variable',sans-serif}
+.a4 .hd b{font-size:5mm}.a4 .hd .sp{flex:1}
+.ruler{display:inline-flex;align-items:center;gap:1.5mm;font-size:2.6mm}
+.ruler i{display:inline-block;width:10mm;height:2mm;border:.3mm solid #000;border-top:0}
+.pg{display:grid;grid-template-columns:repeat(2,84mm);column-gap:14mm;grid-auto-flow:column;justify-content:center}
+.prow{display:flex;align-items:center;height:15mm}
+.prow .pn{width:7mm;font:700 3.6mm/1 'Fredoka',sans-serif;text-align:right;margin-right:2mm}
+.prow .pm{width:17mm;font:700 3.5mm/1.1 'Pretendard Variable',sans-serif;overflow:hidden;white-space:nowrap}
+.prow .pcs{display:flex;gap:3mm}
+.pc{width:12mm;height:12mm;border:.3mm solid #000;border-radius:2.6mm;position:relative;flex:none;color:#000;background:none}
+.pc .pz{position:absolute;top:.8mm;left:1.1mm;font:600 1.9mm/1 'Fredoka',sans-serif}
+.pc .ps{position:absolute;left:0;right:0;top:2.6mm;text-align:center;font:700 5.2mm/1 'Fredoka',sans-serif}
+.pc .px{position:absolute;left:.4mm;right:.4mm;bottom:.9mm;text-align:center;font:600 1.9mm/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.pc .pe{display:block;text-align:center;font-size:7.2mm;line-height:11.4mm}
+@page{size:A4 portrait;margin:0}
+@media print{
+  body{background:#fff}
+  body>*:not(#print),.ptips{display:none!important}
+  #print{display:block!important;padding:0}
+  .pwrap{overflow:visible}
+  .a4{box-shadow:none;margin:0;width:210mm;height:297mm;min-height:0;overflow:hidden}
+}
+</style>
+<main id="teacher" class="hide">
+  <section id="tLogin" class="tlog">
+    <h2>선생님 페이지</h2>
+    <p class="note" style="margin:8px 0 18px">Apps Script에 적은 비밀번호를 입력해 주세요.</p>
+    <input class="inp" id="pwIn" type="password" autocomplete="off" placeholder="비밀번호">
+    <button class="big" id="pwBtn">들어가기</button>
+  </section>
+  <section id="tDash" class="hide">
+    <div class="tbar"><h2>반별 현황</h2><span class="sp"></span><button class="ghost" id="dashRe">🔄 새로고침</button></div>
+    <p class="note" id="demoT" style="margin:0 0 12px"></p>
+    <div class="cls" id="clsList"></div>
+  </section>
+  <section id="tClass" class="hide">
+    <div class="tbar"><button class="ghost" id="backDash">← 반 목록</button><h2 id="cTitle"></h2><span class="tag" id="cTag"></span><span class="sp"></span><button class="ghost" id="clsRe">🔄 새로고침</button></div>
+    <div class="act" id="cAct"></div>
+    <p class="note" id="cInfo"></p>
+    <div class="stu" id="stuList"></div>
+  </section>
+</main>
+<main id="print" class="hide">
+  <div class="ptips">
+    <b>🖨️ 투명 라벨지 인쇄 전에 꼭 확인해요</b>
+    <ul><li>배율은 <b>100%(실제 크기)</b>로, '페이지에 맞춤'은 끄기</li><li>머리글·바닥글 끄기, 용지는 A4 세로</li><li>먼저 일반 종이에 인쇄해서 맨 위 막대가 <b>10mm</b>인지 자로 재 보기</li></ul>
+    <div class="act"><button class="go" id="doPrint">인쇄 / PDF로 저장</button><button class="ghost" id="backCls">← 반 화면으로</button></div>
+  </div>
+  <div class="pwrap"><div class="a4" id="sheet"></div></div>
+</main>
 <div class="modal hide" id="modal"><div class="box" id="mbox"></div></div>
 <div id="toast" role="status"></div>
 
@@ -329,8 +405,8 @@ const API_URL=location.hostname.endsWith("github.io")?SERVER:"";
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let st={ban:0,no:0,name:"",slots:[null,null,null,null],sel:0,word:"",splits:[],si:0,picking:false,mode:"quiz",qi:0,score:{},qtype:null,gType:"all",gCount:0,gLast:null,iMode:"sound",syl:[],sylPick:[],tCat:null,tSel:6,locked:false};
-function resetWork(){Object.assign(st,{slots:[null,null,null,null],sel:0,word:"",splits:[],si:0,picking:false,mode:"quiz",qi:0,score:{},qtype:null,gCount:0,gLast:null,syl:[],sylPick:[],locked:false})}
+let st={ban:0,no:0,name:"",slots:[null,null,null,null],sel:0,word:"",splits:[],si:0,picking:false,mode:"quiz",qi:0,score:{},qtype:null,qPage:0,gType:"all",gCount:0,gLast:null,iMode:"sound",syl:[],sylPick:[],tCat:null,tSel:6,locked:false};
+function resetWork(){Object.assign(st,{slots:[null,null,null,null],sel:0,word:"",splits:[],si:0,picking:false,mode:"quiz",qi:0,score:{},qtype:null,qPage:0,gCount:0,gLast:null,syl:[],sylPick:[],locked:false})}
 
 /* ---------- 서버 ---------- */
 async function api(body){
@@ -408,15 +484,14 @@ function restore(d){
   st.slots=d.slots.map(s=>s.type==="el"&&EL[s.z-1]?{t:"el",z:s.z}:s.type==="emoji"?{t:"emoji",ch:s.ch}:null).concat([null,null,null,null]).slice(0,4);
   st.word=d.word||"";st.splits=[];st.si=0;st.sel=0;
 }
-$("teacherBtn").onclick=()=>msgBox("선생님 페이지","반별 완료 현황과 A4 PDF 출력은 5단계에서 만들어요.");
 function goHome(){
-  closeModal();$("who").classList.add("hide");
+  closeModal();stopAuto();$("who").classList.add("hide");
   st.ban=0;st.no=0;$("nameIn").value="";
   document.querySelectorAll("#banPills .pill,#noPills .pill").forEach(x=>x.setAttribute("aria-pressed","false"));
   resetWork();show("login");
 }
 $("homeBtn").onclick=goHome;$("homeBtn2").onclick=goHome;
-function show(id){["login","maker","done"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
+function show(id){["login","maker","done","teacher","print"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
 
 /* ---------- 탭 ---------- */
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b)setTab(b.dataset.tab)};
@@ -470,7 +545,8 @@ $("pWord").onclick=e=>{
   const op=e.target.closest(".opt");if(op){QS[st.qi][1][+op.dataset.k][2].forEach(t=>st.score[t]=(st.score[t]||0)+1);st.qi++;if(st.qi>=QS.length)finishQuiz();renderWord();return}
   const pu=e.target.closest("[data-put]");if(pu){useWord(pu.dataset.put);document.querySelectorAll(".brow").forEach(r=>r.classList.toggle("on",r.contains(pu)));return}
   const ch=e.target.closest(".chip");if(ch){useWord(ch.dataset.w);document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===ch));return}
-  if(e.target.closest("#reQuiz")){st.qi=0;st.score={};st.qtype=null;renderWord();return}
+  if(e.target.closest("#reQuiz")){st.qi=0;st.score={};st.qtype=null;st.qPage=0;renderWord();return}
+  if(e.target.closest("#moreRec")){st.qPage++;renderWord();const bl=document.querySelector(".best");if(bl)bl.scrollIntoView({block:"center",behavior:"smooth"});return}
   const gf=e.target.closest("[data-g]");if(gf){st.gType=gf.dataset.g;renderWord();return}
   if(e.target.closest("#spin"))spin();
   if(e.target.closest("#takeG")&&st.gLast)useWord(st.gLast[0]);
@@ -484,15 +560,18 @@ function quizHTML(){
 }
 function finishQuiz(){
   const max=Math.max(...Object.values(st.score));const top=Object.keys(st.score).filter(k=>st.score[k]===max);
-  st.qtype=top[Math.floor(Math.random()*top.length)];
+  st.qtype=top[Math.floor(Math.random()*top.length)];st.qPage=0;
 }
 function resultHTML(){
-  const T=TYPES[st.qtype],list=BEST[st.qtype].map(w=>WORDS.find(x=>x[0]===w)).filter(Boolean);
+  const T=TYPES[st.qtype],best=BEST[st.qtype].map(w=>WORDS.find(x=>x[0]===w)).filter(Boolean);
+  const pool=[...best,...WORDS.filter(w=>w[2]===st.qtype&&!BEST[st.qtype].includes(w[0])&&splits(w[0]).length)];
+  const pages=Math.ceil(pool.length/5),pg=st.qPage%pages,list=pool.slice(pg*5,pg*5+5);
   return`<div class="result"><div><p>나의 원소 유형은</p><h3>${T.e} ${T.t}</h3><p>${T.d}</p>
    <button class="ghost" id="reQuiz" style="margin-top:10px">다시 하기</button></div></div>
-   <p class="note" style="margin-bottom:10px">${T.lab} 유형 추천 단어 베스트 ${list.length} · 다른 단어는 원소 가챠에서 뽑을 수 있어요</p>
+   <p class="note" style="margin-bottom:10px">${pg?`${T.lab} 유형 추천 단어 더 보기 ${pg+1}/${pages}`:`${T.lab} 유형 추천 단어 베스트 ${list.length}`} · 다른 단어는 원소 가챠에서도 뽑을 수 있어요</p>
    <div class="best">${list.map((w,i)=>{const sp=splits(w[0])[0],cs=sp.map(elv);while(cs.length<4)cs.push(null);
-     return`<div class="brow ${st.word===w[0]?"on":""}"><span class="rk">${i+1}</span><div><p class="bw"><b>${w[0]}</b><small>${esc(w[1])}</small></p><div class="bc">${cs.map(v=>`<div>${capHTML(v)}</div>`).join("")}</div></div><button class="put" data-put="${w[0]}">키캡에 넣기</button></div>`}).join("")}</div>`;
+     return`<div class="brow ${st.word===w[0]?"on":""}"><span class="rk">${pg*5+i+1}</span><div><p class="bw"><b>${w[0]}</b><small>${esc(w[1])}</small></p><div class="bc">${cs.map(v=>`<div>${capHTML(v)}</div>`).join("")}</div></div><button class="put" data-put="${w[0]}">키캡에 넣기</button></div>`}).join("")}</div>
+   ${pages>1?`<button class="ghost" id="moreRec" style="margin-top:12px;width:100%;height:54px">🔄 다른 추천 보기 (${pg+1}/${pages})</button>`:""}`;
 }
 const GP=[[3,70],[26,72],[49,71],[72,69],[14,52],[38,54],[61,51],[25,33],[50,34],[6,30],[70,32],[38,14]],BC=["--metal","--trans","--semi","--non","--noble","--coral"];
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -684,6 +763,118 @@ function showDone(locked){
   show("done");
 }
 $("againBtn").onclick=()=>{show("maker");renderAll()};
+
+/* ---------- 선생님 ---------- */
+const T={pw:"",classes:[],ban:0,data:null,demo:{},timer:0};
+const tv=id=>["tLogin","tDash","tClass"].forEach(x=>$(x).classList.toggle("hide",x!==id));
+const slotV=s=>s&&s.type==="el"&&EL[s.z-1]?{t:"el",z:s.z}:s&&s.type==="emoji"?{t:"emoji",ch:s.ch}:null;
+$("teacherBtn").onclick=()=>{$("who").textContent="선생님";$("who").classList.remove("hide");show("teacher");if(T.pw)openDash();else{tv("tLogin");$("pwIn").value=""}};
+async function tapi(body){
+  if(!API_URL)return demoApi(body);
+  const res=await api({...body,pw:T.pw});
+  if(!res.ok)throw new Error(res.msg||"요청에 실패했어요");
+  return res;
+}
+$("pwBtn").onclick=async()=>{
+  const pw=$("pwIn").value;if(!pw)return toast("비밀번호를 입력해 주세요");
+  const b=$("pwBtn");b.disabled=true;b.textContent="확인 중…";
+  try{T.pw=pw;const res=await tapi({action:"admin"});T.classes=res.classes;tv("tDash");renderDash()}
+  catch(err){T.pw="";toast(err.message==="Failed to fetch"?"서버에 연결하지 못했어요":err.message)}
+  finally{b.disabled=false;b.textContent="들어가기"}
+};
+$("pwIn").onkeydown=e=>{if(e.key==="Enter")$("pwBtn").click()};
+async function openDash(){
+  tv("tDash");stopAuto();
+  try{T.classes=(await tapi({action:"admin"})).classes;renderDash()}catch(err){toast(err.message)}
+}
+function renderDash(){
+  $("demoT").textContent=API_URL?"":"미리보기라 예시 데이터를 보여 줘요. GitHub 주소에서 열면 실제 구글 시트 내용이 나와요.";
+  $("clsList").innerHTML=T.classes.map(c=>`<button class="ccard" data-ban="${c.ban}"><b>${c.ban}반</b><span class="n">저장 ${c.saved}명</span><span class="tag ${c.done?"done":""}">${c.done?"🔒 완료":"진행 중"}</span></button>`).join("");
+}
+$("clsList").onclick=e=>{const b=e.target.closest("[data-ban]");if(b)openClass(+b.dataset.ban)};
+$("dashRe").onclick=openDash;$("backDash").onclick=openDash;
+async function openClass(ban,quiet){
+  T.ban=ban;
+  try{T.data=await tapi({action:"classData",ban});tv("tClass");renderClass();startAuto()}catch(err){if(!quiet)toast(err.message)}
+}
+$("clsRe").onclick=()=>openClass(T.ban);
+function startAuto(){stopAuto();T.timer=setInterval(()=>{if(!$("tClass").classList.contains("hide")&&!$("teacher").classList.contains("hide")&&!T.data.done)openClass(T.ban,true);else stopAuto()},20000)}
+function stopAuto(){clearInterval(T.timer)}
+function missing(){
+  const nos=T.data.rows.map(r=>r.no),max=Math.max(0,...nos),miss=[];
+  for(let i=1;i<=max;i++)if(!nos.includes(i))miss.push(i);return miss;
+}
+function renderClass(){
+  const d=T.data,miss=missing(),byNo={};d.rows.forEach(r=>byNo[r.no]=r);
+  const max=Math.max(0,...d.rows.map(r=>r.no));
+  $("cTitle").textContent=`2학년 ${d.ban}반`;
+  $("cTag").textContent=d.done?"🔒 완료":"진행 중";$("cTag").classList.toggle("done",d.done);
+  $("cAct").innerHTML=d.done
+    ?`<button class="go" id="toPrint">🖨️ A4 라벨 만들기</button><button class="ghost" id="undoDone">완료 취소</button>`
+    :`<button class="go" id="doDone">완료하고 A4 라벨 만들기</button><button class="ghost" id="peekPrint">A4 미리보기</button>`;
+  $("cInfo").textContent=`저장 ${d.rows.length}명${miss.length?` · 빈 번호 ${miss.join(", ")}번`:""}${d.done?" · 학생은 더 고칠 수 없어요":" · 20초마다 자동으로 새로고침해요"}`;
+  const list=[];
+  for(let i=1;i<=max;i++){
+    const r=byNo[i];
+    if(!r){list.push(`<div class="srow miss"><span class="no">${i}</span><span class="nm">미저장</span><span class="note" style="margin:0">아직 저장하지 않았어요</span></div>`);continue}
+    const sl=(r.data.slots||[]).map(slotV);
+    list.push(`<div class="srow"><span class="no">${i}</span><span class="nm">${esc(r.name)} <small class="note">${esc(r.word||"")}</small></span><div class="cp">${sl.map(v=>capHTML(v)).join("")}</div></div>`);
+  }
+  $("stuList").innerHTML=list.join("")||`<p class="note">아직 저장한 학생이 없어요.</p>`;
+}
+$("cAct").onclick=e=>{
+  if(e.target.closest("#toPrint")||e.target.closest("#peekPrint"))return openPrint();
+  if(e.target.closest("#doDone")){
+    const miss=missing();
+    openModal(`<h3>${T.ban}반을 완료할까요?</h3><p>완료하면 학생들은 더 고치거나 새로 저장할 수 없어요.${miss.length?`<br><b>아직 저장하지 않은 번호: ${miss.join(", ")}번</b><br>결석이면 그대로 완료해도 괜찮아요.`:""}<br>(번호가 맨 끝인 학생이 안 했으면 여기 안 보일 수 있어요.)</p><div class="row2"><button data-close>취소</button><button class="go" id="okDone">완료하기</button></div>`);
+    $("okDone").onclick=()=>setDone(true);return;
+  }
+  if(e.target.closest("#undoDone")){
+    openModal(`<h3>완료를 취소할까요?</h3><p>${T.ban}반 학생들이 다시 키캡을 고칠 수 있게 돼요.</p><div class="row2"><button data-close>그대로 두기</button><button class="go" id="okUndo">완료 취소</button></div>`);
+    $("okUndo").onclick=()=>setDone(false);
+  }
+};
+async function setDone(done){
+  const b=$("okDone")||$("okUndo");if(b){b.disabled=true;b.textContent="처리 중…"}
+  try{await tapi({action:"complete",ban:T.ban,done});closeModal();await openClass(T.ban);toast(done?"완료했어요. 이제 학생들은 고칠 수 없어요":"완료를 취소했어요");if(done)openPrint()}
+  catch(err){closeModal();toast(err.message)}
+}
+
+/* ---------- A4 라벨 ---------- */
+function pcap(v){
+  if(!v)return`<div class="pc"></div>`;
+  if(v.t==="emoji")return`<div class="pc"><span class="pe">${esc(v.ch)}</span></div>`;
+  const e=EL[v.z-1],fs=Math.min(1.9,10.6/(e.en.length*.47));
+  return`<div class="pc"><span class="pz">${e.z}</span><span class="ps">${e.s}</span><span class="px" style="font-size:${fs.toFixed(2)}mm">${e.en}</span></div>`;
+}
+function openPrint(){
+  stopAuto();
+  const d=T.data,rows=[...d.rows].sort((a,b)=>a.no-b.no),per=Math.max(1,Math.ceil(rows.length/2));
+  const now=new Date(),date=`${now.getFullYear()}. ${now.getMonth()+1}. ${now.getDate()}.`;
+  $("sheet").innerHTML=`<div class="hd"><b>2학년 ${d.ban}반 원소 키캡 라벨</b><span>${rows.length}명 · ${date}</span><span class="sp"></span><span class="ruler"><i></i>10mm</span></div>
+   <div class="pg" style="grid-template-rows:repeat(${per},15mm)">${rows.map(r=>{const sl=(r.data.slots||[]).map(slotV);while(sl.length<4)sl.push(null);
+     return`<div class="prow"><span class="pn">${r.no}</span><span class="pm">${esc(r.name)}</span><div class="pcs">${sl.slice(0,4).map(pcap).join("")}</div></div>`}).join("")}</div>`;
+  show("print");
+}
+$("backCls").onclick=()=>{show("teacher");openClass(T.ban)};
+$("doPrint").onclick=async()=>{
+  try{await document.fonts.ready}catch(e){}
+  try{window.print()}catch(e){}
+  if(!API_URL)toast("미리보기 화면에서는 인쇄 창이 막혀 있어요. GitHub 주소에서 눌러 주세요");
+};
+
+/* 미리보기용 예시 데이터 (GitHub Pages가 아닐 때만 써요) */
+function demoApi(b){
+  const names="김하늘 이서준 박지우 최민서 정하윤 강도윤 조서연 윤시우 장예린 임주원 한지아 오건우 서채원 신유준 권나은 황지호 안수아 송민재 류하린 전은우 홍서아 고태윤 문다은 양준서 손예준 배지민 백하람".split(" ");
+  const mk=ban=>{if(T.demo[ban])return T.demo[ban];let seed=ban*97;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+    const rows=[];names.forEach((n,i)=>{if(rnd()<.12)return;const w=WORDS[Math.floor(rnd()*WORDS.length)],sp=splits(w[0])[0];
+      const s=sp.map(x=>({type:"el",z:BY[x.toLowerCase()].z}));while(s.length<4)s.push({type:"emoji",ch:EMOJI[Math.floor(rnd()*EMOJI.length)]});
+      rows.push({no:i+1,name:n,word:w[0],data:{word:w[0],slots:s}})});
+    return T.demo[ban]={rows,done:false}};
+  if(b.action==="admin")return{ok:true,classes:Array.from({length:CLASSES},(_,i)=>({ban:i+1,saved:mk(i+1).rows.length,done:mk(i+1).done}))};
+  if(b.action==="classData"){const c=mk(b.ban);return{ok:true,ban:b.ban,done:c.done,rows:c.rows}}
+  if(b.action==="complete"){mk(b.ban).done=!!b.done;return{ok:true}}
+}
 
 /* ---------- 공통 ---------- */
 function openModal(h){$("mbox").innerHTML=h;$("modal").classList.remove("hide")}
