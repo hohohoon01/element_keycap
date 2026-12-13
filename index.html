@@ -7,7 +7,7 @@
 <meta name="claude:search" content="중학교 2학년이 원소기호 4개로 영어 단어나 이름 이니셜을 만들어 4구 키캡 키링을 꾸미는 수업용 웹앱입니다. 심리테스트, 원소 가챠 뽑기, 단어 판별기, 이니셜 추천, 성질별 색으로 구분한 주기율표가 있고 고른 키캡을 구글 시트에 저장합니다. 청록색 톤의 태블릿용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Barlow+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Barlow+Condensed:wght@500;600&family=Gaegu:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;
 --aqua:#85CED1;--aqua-l:light-dark(#E4F5F5,#12333A);--bg:light-dark(#F4FBFB,#0B2328);--card:light-dark(#FFFFFF,#123038);
@@ -132,8 +132,53 @@ aside.mine{position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 28
       <div class="emo" id="emo"></div>
       <div class="row2"><button id="pickEl">🧪 원소 고르기</button><button id="clearSlot">지우기</button></div>
     </div>
-    <button class="save" id="saveBtn">저장하기</button>
+    <button class="save" id="saveBtn">다 만들었어요 → 작품 설명서</button>
   </aside>
+</main>
+
+<!-- ============ 2-1. 작품 설명서 ============ -->
+<style>
+#desc{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;padding:18px clamp(14px,2.4vw,28px) 40px;max-width:1300px;margin:auto}
+.dl{position:sticky;top:14px;align-self:start;background:var(--aqua);color:#0E3B43;border-radius:24px;padding:20px}
+.dl h2{font-size:30px;margin-bottom:4px}.dl .note{color:#0E3B43;opacity:.8;margin:0 0 14px}
+.dcaps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;background:#fff;border-radius:20px;padding:14px}
+.dword{font:700 26px/1.2 var(--fd);text-align:center;margin:12px 0}
+.dl .ghost{background:#ffffffb3;width:100%}
+.df{display:grid;gap:16px}
+.q{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px}
+.q>label,.q .lab2{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-bottom:10px}
+.qn{width:32px;height:32px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font:700 17px/1 var(--fd);flex:none}
+textarea{width:100%;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:12px 14px;font-size:18px;line-height:1.45;resize:vertical}
+.frow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:2px dashed var(--line)}
+.frow:first-of-type{border-top:0}
+.frow b{display:block;font-size:17px}.frow small{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}
+.favs{display:grid;grid-template-columns:repeat(4,minmax(0,90px));gap:10px;margin-bottom:12px}
+.fav{border-radius:18px;padding:5px;border:3px solid transparent}
+.fav[aria-pressed=true]{border-color:var(--coral);background:#FFF1EE}
+.q.bad{border-color:var(--coral)}
+@media(max-width:900px){#desc{grid-template-columns:1fr}.dl{position:static}.dcaps{grid-template-columns:repeat(4,1fr)}}
+</style>
+<main id="desc" class="hide">
+  <section class="dl">
+    <h2>나만의 작품 설명서</h2>
+    <p class="note">제출하기 전에 내 키링을 소개해요. 선생님 화면 게시판에 친구들과 함께 붙어요.</p>
+    <div class="dcaps" id="descCaps"></div>
+    <p class="dword" id="descWord"></p>
+    <button class="ghost" id="descBack">← 키캡 다시 꾸미기</button>
+  </section>
+  <section class="df">
+    <div class="q" id="qTitle"><label for="dTitle"><span class="qn">1</span>작품명</label>
+      <input class="inp" id="dTitle" maxlength="30" autocomplete="off" placeholder="예: 반짝이는 천재의 키링"></div>
+    <div class="q" id="qFeat"><span class="lab2"><span class="qn">2</span>내 키링에 들어간 원소의 특징</span>
+      <p class="note" style="margin:-4px 0 6px">원소마다 한두 문장으로 적어요. 주기율표 탭이나 교과서를 참고해도 좋아요.</p>
+      <div id="dFeats"></div></div>
+    <div class="q" id="qMean"><label for="dMeaning"><span class="qn">3</span><span id="dMeanLab">이 키링 단어의 의미</span></label>
+      <textarea id="dMeaning" maxlength="300" rows="3"></textarea></div>
+    <div class="q" id="qFav"><span class="lab2"><span class="qn">4</span>가장 마음에 드는 칸과 그 이유</span>
+      <div class="favs" id="dFav"></div>
+      <textarea id="dReason" maxlength="300" rows="3" placeholder="이 칸이 가장 마음에 드는 이유를 적어요"></textarea></div>
+    <button class="big" id="descSubmit" style="margin-top:4px">제출하기</button>
+  </section>
 </main>
 
 <!-- 키캡 -->
@@ -273,7 +318,7 @@ aside.mine{position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 28
 </style>
 <main id="done" class="hide">
   <div class="caps" id="doneCaps"></div>
-  <h2 id="doneTitle">저장했어요! 🎉</h2>
+  <h2 id="doneTitle">제출했어요! 🎉</h2>
   <p id="doneTxt"></p>
   <button class="big" id="againBtn" style="max-width:360px">다시 꾸미기</button><br>
   <button class="ghost" id="homeBtn2">처음 화면으로</button>
@@ -355,6 +400,53 @@ aside.mine{position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 28
   </div>
   <div class="pwrap"><div class="a4" id="sheet"></div></div>
 </main>
+<!-- ============ 3-1. 전자칠판 게시판 ============ -->
+<style>
+#board{min-height:calc(100dvh - 60px);background:#6FBFC3;background-image:radial-gradient(#ffffff40 1.5px,transparent 1.6px);background-size:22px 22px;padding:16px clamp(14px,2vw,32px) 40px;color:#0E3B43}
+.bbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:18px}
+.bbar h2{font-size:clamp(26px,2.6vw,40px)}
+.bbar .ghost,.bbar .seg button{background:#ffffffcc}
+.bbar .seg{margin:0;background:#ffffff66}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw,280px),1fr));gap:34px 26px;align-items:start}
+.bcard{position:relative;display:grid;gap:12px;padding:8px 6px 0;text-align:left;border-radius:20px;transition:transform .15s}
+.bcard:hover{transform:translateY(-3px)}
+.bcard.hl{outline:6px solid var(--sun);outline-offset:6px}
+.kr{display:grid;justify-items:center;position:relative}
+.kr .kring{width:34px;height:34px;border:6px solid #E8F0F0;border-radius:50%;box-shadow:inset 0 0 0 1.5px #9FB5B6,0 2px 0 #7FA0A2;margin-bottom:-4px;position:relative;z-index:1}
+.kr .kplate{background:#fff;border-radius:16px;padding:9px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;box-shadow:0 8px 0 #4FA6AA,0 12px 24px #0E3B4340}
+.kr .kplate>div{border-radius:14px;padding:2px;border:3px solid transparent}
+.kr .kplate>div.fav{border-color:var(--coral)}
+.note2{background:var(--pc,#FFF3A8);color:#2B2B2B;padding:14px 16px 16px;font-family:'Gaegu','Pretendard Variable',sans-serif;font-size:21px;line-height:1.25;box-shadow:0 10px 14px -8px #0006,0 1px 2px #0002;transform:rotate(var(--r,0deg));position:relative}
+.note2::before{content:"";position:absolute;top:-8px;left:50%;width:54px;height:18px;transform:translateX(-50%) rotate(-3deg);background:#ffffff99}
+.note2 b{display:block;font-size:26px;line-height:1.1;margin-bottom:4px}
+.note2 .wh{display:block;font-size:17px;opacity:.65;margin-bottom:6px}
+.note2 p{margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.note2.sm{font-size:19px;padding:10px 14px;margin:0 18px 0 30px}
+.note2.sm p{-webkit-line-clamp:2}
+.note2.empty{--pc:#EEEEEE;opacity:.8}
+#focus{position:fixed;inset:0;background:#0B2328E6;z-index:55;display:grid;grid-template-columns:70px minmax(0,1fr) 70px;align-items:center;padding:20px}
+#focus .nav{height:110px;border-radius:20px;background:#ffffff22;color:#fff;font-size:40px}
+#focus .close{position:absolute;top:16px;right:20px;width:56px;height:56px;border-radius:50%;background:#fff;font-size:26px;font-weight:800;color:#0E3B43}
+.fbody{background:#6FBFC3;background-image:radial-gradient(#ffffff40 1.5px,transparent 1.6px);background-size:22px 22px;border-radius:28px;padding:clamp(18px,3vw,36px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);max-height:calc(100dvh - 40px);overflow:auto;color:#0E3B43}
+.fbody .kr .kplate{padding:14px;gap:10px}
+.fbody .who2{font-size:22px;font-weight:800;text-align:center;margin-top:22px}
+.fbody .cnt2{text-align:center;opacity:.7;font-weight:700}
+.fnotes{display:grid;gap:22px;align-content:start}
+.fnotes .note2{font-size:clamp(22px,1.8vw,30px)}
+.fnotes .note2 b{font-size:clamp(30px,2.6vw,44px)}
+.fnotes .note2 p{-webkit-line-clamp:unset;display:block}
+.ffeat{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.ffeat .note2{font-size:clamp(19px,1.4vw,24px);display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:start}
+@media(max-width:900px){.fbody{grid-template-columns:1fr}#focus{grid-template-columns:44px minmax(0,1fr) 44px;padding:8px}}
+</style>
+<main id="board" class="hide">
+  <div class="bbar"><button class="ghost" id="boardBack">← 반 화면</button><h2 id="bTitle"></h2><span class="sp" style="flex:1"></span>
+    <div class="seg" id="bSize"><button data-cw="220" aria-pressed="false">작게</button><button data-cw="280" aria-pressed="true">보통</button><button data-cw="360" aria-pressed="false">크게</button></div>
+    <button class="ghost" id="bRand">🎲 랜덤 발표</button><button class="ghost" id="bFull">⛶ 전체 화면</button></div>
+  <p class="note" id="bDemo" style="color:#0E3B43;margin:-8px 0 14px"></p>
+  <div class="bgrid" id="bGrid"></div>
+</main>
+<div id="focus" class="hide" role="dialog" aria-label="작품 크게 보기"><button class="nav" id="fPrev" aria-label="이전 작품">‹</button><div id="fBody"></div><button class="nav" id="fNext" aria-label="다음 작품">›</button><button class="close" id="fClose" aria-label="닫기">✕</button></div>
 <div class="modal hide" id="modal"><div class="box" id="mbox"></div></div>
 <div id="toast" role="status"></div>
 
@@ -405,8 +497,8 @@ const API_URL=location.hostname.endsWith("github.io")?SERVER:"";
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let st={ban:0,no:0,name:"",slots:[null,null,null,null],sel:0,word:"",splits:[],si:0,picking:false,mode:"quiz",qi:0,score:{},qtype:null,qPage:0,gType:"all",gCount:0,gLast:null,iMode:"sound",syl:[],sylPick:[],tCat:null,tSel:6,locked:false};
-function resetWork(){Object.assign(st,{slots:[null,null,null,null],sel:0,word:"",splits:[],si:0,picking:false,mode:"quiz",qi:0,score:{},qtype:null,qPage:0,gCount:0,gLast:null,syl:[],sylPick:[],locked:false})}
+let st={ban:0,no:0,name:"",slots:[null,null,null,null],sel:0,word:"",splits:[],si:0,picking:false,mode:"quiz",qi:0,score:{},qtype:null,qPage:0,gType:"all",gCount:0,gLast:null,iMode:"sound",syl:[],sylPick:[],tCat:null,tSel:6,locked:false,desc:null};
+function resetWork(){Object.assign(st,{slots:[null,null,null,null],sel:0,word:"",splits:[],si:0,picking:false,mode:"quiz",qi:0,score:{},qtype:null,qPage:0,gCount:0,gLast:null,syl:[],sylPick:[],locked:false,desc:null})}
 
 /* ---------- 서버 ---------- */
 async function api(body){
@@ -482,16 +574,16 @@ function enter(){
 function restore(d){
   if(!d||!Array.isArray(d.slots))return;
   st.slots=d.slots.map(s=>s.type==="el"&&EL[s.z-1]?{t:"el",z:s.z}:s.type==="emoji"?{t:"emoji",ch:s.ch}:null).concat([null,null,null,null]).slice(0,4);
-  st.word=d.word||"";st.splits=[];st.si=0;st.sel=0;
+  st.word=d.word||"";st.splits=[];st.si=0;st.sel=0;st.desc=descFromData(d.desc);
 }
 function goHome(){
-  closeModal();stopAuto();$("who").classList.add("hide");
+  closeModal();stopAuto();closeFocus();$("who").classList.add("hide");
   st.ban=0;st.no=0;$("nameIn").value="";
   document.querySelectorAll("#banPills .pill,#noPills .pill").forEach(x=>x.setAttribute("aria-pressed","false"));
   resetWork();show("login");
 }
 $("homeBtn").onclick=goHome;$("homeBtn2").onclick=goHome;
-function show(id){["login","maker","done","teacher","print"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
+function show(id){["login","maker","desc","done","teacher","print","board"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
 
 /* ---------- 탭 ---------- */
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b)setTab(b.dataset.tab)};
@@ -731,13 +823,11 @@ function putEl(){
 $("saveBtn").onclick=()=>{
   if(st.locked)return showDone(true);
   if(!st.slots.every(Boolean))return toast("4칸을 모두 채워 주세요");
-  openModal(`<h3>이대로 저장할까요?</h3><div class="caps">${st.slots.map(v=>capHTML(v)).join("")}</div>
-   <p>${esc($("who").textContent)}</p><div class="row2"><button data-close>더 꾸밀래요</button><button class="go" id="doSave">저장</button></div>`);
-  $("doSave").onclick=doSave;
+  openDesc();
 };
 function payload(){
   return{ban:st.ban,no:st.no,name:st.name,word:st.word,
-    slots:st.slots.map(v=>v.t==="el"?{type:"el",z:v.z,sym:EL[v.z-1].s,name:EL[v.z-1].en}:{type:"emoji",ch:v.ch})};
+    slots:st.slots.map(v=>v.t==="el"?{type:"el",z:v.z,sym:EL[v.z-1].s,name:EL[v.z-1].en}:{type:"emoji",ch:v.ch}),desc:descPayload()};
 }
 async function doSave(){
   const b=$("doSave");if(b.disabled)return;
@@ -756,13 +846,62 @@ async function doSave(){
 function showDone(locked){
   const who=$("who").textContent;
   $("doneCaps").innerHTML=st.slots.map(v=>capHTML(v)).join("");
-  $("doneTitle").textContent=locked?"키캡이 확정됐어요 🔒":"저장했어요! 🎉";
-  $("doneTxt").textContent=locked?`${who} · 선생님이 완료해서 더 고칠 수 없어요.`:`${who} · 선생님이 완료하기 전까지는 다시 고칠 수 있어요.`;
+  $("doneTitle").textContent=locked?"키캡이 확정됐어요 🔒":"제출했어요! 🎉";
+  const tt=st.desc&&st.desc.title?`「${st.desc.title.trim()}」 · `:"";
+  $("doneTxt").textContent=locked?`${tt}${who} · 선생님이 완료해서 더 고칠 수 없어요.`:`${tt}${who} · 선생님이 완료하기 전까지는 다시 고칠 수 있어요.`;
   $("againBtn").classList.toggle("hide",locked);
   $("demoNote").classList.toggle("hide",!!API_URL);
   show("done");
 }
 $("againBtn").onclick=()=>{show("maker");renderAll()};
+/* ---------- 작품 설명서 ---------- */
+const blankDesc=()=>({title:"",meaning:"",fav:-1,reason:"",feat:{}});
+const FEAT_EX={metal:"예: 은백색 금속이고 물과 만나면 반응해요",trans:"예: 단단하고 전기가 잘 통해서 전선에 쓰여요",semi:"예: 금속과 비금속의 성질을 함께 가지고 반도체에 쓰여요",non:"예: 우리 몸과 공기 속에 있고 생명에 꼭 필요해요",noble:"예: 다른 원소와 거의 반응하지 않는 기체예요"};
+function uniqEls(){const seen=new Set();return st.slots.filter(v=>v&&v.t==="el"&&!seen.has(v.z)&&seen.add(v.z))}
+function openDesc(){
+  if(!st.desc)st.desc=blankDesc();
+  const d=st.desc;
+  $("descCaps").innerHTML=st.slots.map(v=>`<div>${capHTML(v)}</div>`).join("");
+  $("descWord").textContent=st.word||"";
+  $("dTitle").value=d.title;$("dMeaning").value=d.meaning;$("dReason").value=d.reason;
+  $("dFeats").innerHTML=uniqEls().map(v=>{const e=EL[v.z-1];return`<div class="frow"><div>${capHTML(v)}</div><div><b>${e.ko} · ${e.en}</b><small>원자 번호 ${e.z} · ${CATS[e.cat]}</small><textarea data-z="${e.z}" maxlength="200" rows="2" placeholder="${FEAT_EX[e.cat]}">${esc(d.feat[e.z]||"")}</textarea></div></div>`}).join("")||`<p class="note">원소 칸이 없어요.</p>`;
+  const init=!st.word||st.word.includes("·"),wi=WORDS.find(w=>w[0]===st.word);
+  $("dMeanLab").textContent=init?"이 키링(이니셜)에 담은 의미":`‘${st.word}’ 단어의 의미`;
+  $("dMeaning").placeholder=init?`예: 내 이름 ${st.name}의 소리를 원소기호로 나타냈어요`:`예: ${wi?wi[1]+"라는 뜻이에요. ":""}이 단어처럼 ○○한 사람이 되고 싶어서 골랐어요`;
+  renderFav();
+  document.querySelectorAll("#desc .q").forEach(q=>q.classList.remove("bad"));
+  show("desc");
+}
+function renderFav(){$("dFav").innerHTML=st.slots.map((v,i)=>`<button class="fav" data-f="${i}" aria-pressed="${st.desc.fav===i}" aria-label="${i+1}번 칸">${capHTML(v)}</button>`).join("")}
+$("dFav").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;st.desc.fav=+b.dataset.f;renderFav()};
+$("dTitle").oninput=e=>st.desc.title=e.target.value;
+$("dMeaning").oninput=e=>st.desc.meaning=e.target.value;
+$("dReason").oninput=e=>st.desc.reason=e.target.value;
+$("dFeats").oninput=e=>{const t=e.target.closest("textarea[data-z]");if(t)st.desc.feat[t.dataset.z]=t.value};
+$("descBack").onclick=()=>{show("maker");renderAll()};
+$("descSubmit").onclick=()=>{
+  const d=st.desc,bad=[];
+  if(d.title.trim().length<1)bad.push(["qTitle","작품명을 적어 주세요"]);
+  if(uniqEls().some(v=>(d.feat[v.z]||"").trim().length<2))bad.push(["qFeat","원소마다 특징을 적어 주세요"]);
+  if(d.meaning.trim().length<2)bad.push(["qMean","키링의 의미를 적어 주세요"]);
+  if(d.fav<0)bad.push(["qFav","가장 마음에 드는 칸을 골라 주세요"]);else if(d.reason.trim().length<2)bad.push(["qFav","마음에 드는 이유를 적어 주세요"]);
+  document.querySelectorAll("#desc .q").forEach(q=>q.classList.toggle("bad",bad.some(b=>b[0]===q.id)));
+  if(bad.length){toast(bad[0][1]);$(bad[0][0]).scrollIntoView({block:"center",behavior:"smooth"});return}
+  openModal(`<h3>이대로 제출할까요?</h3><div class="caps">${st.slots.map(v=>capHTML(v)).join("")}</div>
+   <p><b>${esc(d.title.trim())}</b><br>${esc($("who").textContent)}</p><div class="row2"><button data-close>더 고칠래요</button><button class="go" id="doSave">제출</button></div>`);
+  $("doSave").onclick=doSave;
+};
+function descPayload(){
+  const d=st.desc||blankDesc();
+  return{title:d.title.trim(),meaning:d.meaning.trim(),fav:d.fav,reason:d.reason.trim(),feats:uniqEls().map(v=>({z:v.z,text:(d.feat[v.z]||"").trim()}))};
+}
+function descFromData(x){
+  if(!x)return null;
+  const feat={};(x.feats||[]).forEach(f=>feat[f.z]=f.text||"");
+  return{title:x.title||"",meaning:x.meaning||"",fav:Number.isInteger(x.fav)?x.fav:-1,reason:x.reason||"",feat};
+}
+
+
 
 /* ---------- 선생님 ---------- */
 const T={pw:"",classes:[],ban:0,data:null,demo:{},timer:0};
@@ -810,20 +949,21 @@ function renderClass(){
   $("cTitle").textContent=`2학년 ${d.ban}반`;
   $("cTag").textContent=d.done?"🔒 완료":"진행 중";$("cTag").classList.toggle("done",d.done);
   $("cAct").innerHTML=d.done
-    ?`<button class="go" id="toPrint">🖨️ A4 라벨 만들기</button><button class="ghost" id="undoDone">완료 취소</button>`
-    :`<button class="go" id="doDone">완료하고 A4 라벨 만들기</button><button class="ghost" id="peekPrint">A4 미리보기</button>`;
+    ?`<button class="go" id="toPrint">🖨️ A4 라벨 만들기</button><button class="ghost" id="toBoard">📌 전자칠판 게시판</button><button class="ghost" id="undoDone">완료 취소</button>`
+    :`<button class="go" id="doDone">완료하고 A4 라벨 만들기</button><button class="ghost" id="toBoard">📌 전자칠판 게시판</button><button class="ghost" id="peekPrint">A4 미리보기</button>`;
   $("cInfo").textContent=`저장 ${d.rows.length}명${miss.length?` · 빈 번호 ${miss.join(", ")}번`:""}${d.done?" · 학생은 더 고칠 수 없어요":" · 20초마다 자동으로 새로고침해요"}`;
   const list=[];
   for(let i=1;i<=max;i++){
     const r=byNo[i];
     if(!r){list.push(`<div class="srow miss"><span class="no">${i}</span><span class="nm">미저장</span><span class="note" style="margin:0">아직 저장하지 않았어요</span></div>`);continue}
     const sl=(r.data.slots||[]).map(slotV);
-    list.push(`<div class="srow"><span class="no">${i}</span><span class="nm">${esc(r.name)} <small class="note">${esc(r.word||"")}</small></span><div class="cp">${sl.map(v=>capHTML(v)).join("")}</div></div>`);
+    list.push(`<div class="srow"><span class="no">${i}</span><span class="nm">${esc(r.name)} <small class="note">${esc(r.word||"")}${r.data.desc&&r.data.desc.title?" · 「"+esc(r.data.desc.title)+"」":" · 설명서 없음"}</small></span><div class="cp">${sl.map(v=>capHTML(v)).join("")}</div></div>`);
   }
   $("stuList").innerHTML=list.join("")||`<p class="note">아직 저장한 학생이 없어요.</p>`;
 }
 $("cAct").onclick=e=>{
   if(e.target.closest("#toPrint")||e.target.closest("#peekPrint"))return openPrint();
+  if(e.target.closest("#toBoard"))return openBoard();
   if(e.target.closest("#doDone")){
     const miss=missing();
     openModal(`<h3>${T.ban}반을 완료할까요?</h3><p>완료하면 학생들은 더 고치거나 새로 저장할 수 없어요.${miss.length?`<br><b>아직 저장하지 않은 번호: ${miss.join(", ")}번</b><br>결석이면 그대로 완료해도 괜찮아요.`:""}<br>(번호가 맨 끝인 학생이 안 했으면 여기 안 보일 수 있어요.)</p><div class="row2"><button data-close>취소</button><button class="go" id="okDone">완료하기</button></div>`);
@@ -839,6 +979,63 @@ async function setDone(done){
   try{await tapi({action:"complete",ban:T.ban,done});closeModal();await openClass(T.ban);toast(done?"완료했어요. 이제 학생들은 고칠 수 없어요":"완료를 취소했어요");if(done)openPrint()}
   catch(err){closeModal();toast(err.message)}
 }
+
+/* ---------- 전자칠판 게시판 ---------- */
+const PC=["#FFF3A8","#FFD1DC","#C8F2D4","#DCD0FF","#C9ECFF","#FFDDB5"];
+const B={list:[],i:0};
+const rot=(n,k)=>(((n*7+k*13)%9)-4)*.8;
+function keyring(r,fav){
+  const sl=(r.data.slots||[]).map(slotV);while(sl.length<4)sl.push(null);
+  return`<div class="kr"><span class="kring"></span><div class="kplate">${sl.slice(0,4).map((v,i)=>`<div class="${i===fav?"fav":""}">${capHTML(v)}</div>`).join("")}</div></div>`;
+}
+function favLabel(r){
+  const d=r.data.desc,v=d?slotV((r.data.slots||[])[d.fav]):null;
+  if(!v)return"";return v.t==="el"?`${EL[v.z-1].s} ${EL[v.z-1].ko}`:v.ch;
+}
+function openBoard(){
+  stopAuto();B.list=[...T.data.rows].sort((a,b)=>a.no-b.no);
+  $("bTitle").textContent=`2학년 ${T.data.ban}반 원소 키링 전시회 · ${B.list.length}작품`;
+  $("bDemo").textContent=API_URL?"":"미리보기라 예시 데이터를 보여 줘요.";
+  $("bGrid").innerHTML=B.list.map((r,i)=>{
+    const d=r.data.desc,c=PC[r.no%PC.length],c2=PC[(r.no+2)%PC.length];
+    const main=d&&d.title
+      ?`<div class="note2" style="--pc:${c};--r:${rot(r.no,1)}deg"><b>${esc(d.title)}</b><span class="wh">${r.no}번 ${esc(r.name)} · ${esc(r.word||"")}</span><p>${esc(d.meaning)}</p></div>
+        <div class="note2 sm" style="--pc:${c2};--r:${rot(r.no,2)}deg"><span class="wh" style="margin:0">💛 최애 칸 ${esc(favLabel(r))}</span><p>${esc(d.reason)}</p></div>`
+      :`<div class="note2 empty" style="--r:${rot(r.no,1)}deg"><b>${r.no}번 ${esc(r.name)}</b><p>작품 설명서를 아직 쓰지 않았어요.</p></div>`;
+    return`<button class="bcard" data-bi="${i}">${keyring(r,d?d.fav:-1)}${main}</button>`}).join("")||`<p class="note">아직 저장한 학생이 없어요.</p>`;
+  show("board");
+}
+$("bGrid").onclick=e=>{const c=e.target.closest("[data-bi]");if(c)openFocus(+c.dataset.bi)};
+$("bSize").onclick=e=>{const b=e.target.closest("[data-cw]");if(!b)return;$("bGrid").style.setProperty("--cw",b.dataset.cw+"px");$("bSize").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("boardBack").onclick=()=>{closeFocus();show("teacher");openClass(T.ban)};
+$("bFull").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast("이 화면에서는 전체 화면을 쓸 수 없어요"))}catch(e){toast("이 화면에서는 전체 화면을 쓸 수 없어요")}};
+function openFocus(i){
+  if(!B.list.length)return;B.i=(i+B.list.length)%B.list.length;
+  const r=B.list[B.i],d=r.data.desc,sl=(r.data.slots||[]).map(slotV);
+  const feats=d?(d.feats||[]).filter(f=>f.text).map((f,k)=>`<div class="note2" style="--pc:${PC[(k+3)%PC.length]};--r:${rot(f.z,k)}deg"><div>${capHTML({t:"el",z:f.z})}</div><div><span class="wh" style="margin:0">${EL[f.z-1]?EL[f.z-1].ko:""}</span>${esc(f.text)}</div></div>`).join(""):"";
+  $("fBody").innerHTML=`<div class="fbody"><div>${keyring(r,d?d.fav:-1)}<p class="who2">${r.no}번 ${esc(r.name)}</p><p class="cnt2">${esc(r.word||"")} · ${B.i+1} / ${B.list.length}</p></div>
+   <div class="fnotes">${d&&d.title?`<div class="note2" style="--pc:${PC[r.no%PC.length]};--r:-1deg"><b>${esc(d.title)}</b><p>${esc(d.meaning)}</p></div>
+     <div class="note2" style="--pc:${PC[(r.no+2)%PC.length]};--r:1deg"><span class="wh">💛 가장 마음에 드는 칸 · ${esc(favLabel(r))}</span><p>${esc(d.reason)}</p></div>
+     ${feats?`<div class="ffeat">${feats}</div>`:""}`:`<div class="note2 empty"><b>설명서 없음</b><p>아직 작품 설명서를 쓰지 않았어요.</p></div>`}</div></div>`;
+  $("focus").classList.remove("hide");
+}
+function closeFocus(){$("focus").classList.add("hide")}
+$("fPrev").onclick=()=>openFocus(B.i-1);$("fNext").onclick=()=>openFocus(B.i+1);$("fClose").onclick=closeFocus;
+$("focus").onclick=e=>{if(e.target===$("focus"))closeFocus()};
+document.addEventListener("keydown",e=>{
+  if($("focus").classList.contains("hide"))return;
+  if(e.key==="ArrowLeft")openFocus(B.i-1);else if(e.key==="ArrowRight")openFocus(B.i+1);else if(e.key==="Escape")closeFocus();
+});
+$("bRand").onclick=()=>{
+  const cards=[...document.querySelectorAll(".bcard")];if(!cards.length)return;
+  const pick=Math.floor(Math.random()*cards.length);
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return openFocus(pick);
+  let k=0;const steps=14;$("bRand").disabled=true;
+  const tick=()=>{cards.forEach(c=>c.classList.remove("hl"));
+    const idx=k<steps?Math.floor(Math.random()*cards.length):pick;cards[idx].classList.add("hl");cards[idx].scrollIntoView({block:"nearest",behavior:"smooth"});
+    if(k++<steps)setTimeout(tick,60+k*12);else setTimeout(()=>{cards[idx].classList.remove("hl");$("bRand").disabled=false;openFocus(pick)},700)};
+  tick();
+};
 
 /* ---------- A4 라벨 ---------- */
 function pcap(v){
@@ -869,7 +1066,10 @@ function demoApi(b){
   const mk=ban=>{if(T.demo[ban])return T.demo[ban];let seed=ban*97;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
     const rows=[];names.forEach((n,i)=>{if(rnd()<.12)return;const w=WORDS[Math.floor(rnd()*WORDS.length)],sp=splits(w[0])[0];
       const s=sp.map(x=>({type:"el",z:BY[x.toLowerCase()].z}));while(s.length<4)s.push({type:"emoji",ch:EMOJI[Math.floor(rnd()*EMOJI.length)]});
-      rows.push({no:i+1,name:n,word:w[0],data:{word:w[0],slots:s}})});
+      const els=s.map((x,k)=>x.type==="el"?k:-1).filter(k=>k>=0),RS=["색깔이 제일 예뻐서요","원자 번호가 내 생일이랑 같아서요","발음이 귀여워서요","실험 시간에 직접 본 원소라서요","이름이 멋있어서요"];
+      const desc=rnd()<.1?undefined:{title:`${w[1]} 키링`,meaning:`${w[0]}는 '${w[1]}'라는 뜻이에요. 이 단어처럼 지내고 싶어서 골랐어요.`,fav:els[Math.floor(rnd()*els.length)],reason:RS[Math.floor(rnd()*RS.length)],
+        feats:[...new Set(s.filter(x=>x.type==="el").map(x=>x.z))].map(z=>({z,text:`${EL[z-1].ko}${((EL[z-1].ko.replace(/\(.*\)/,"").slice(-1).charCodeAt(0)-0xAC00)%28)?"은":"는"} ${CATS[EL[z-1].cat]}이고 원자 번호는 ${z}번이에요.`}))};
+      rows.push({no:i+1,name:n,word:w[0],data:{word:w[0],slots:s,desc}})});
     return T.demo[ban]={rows,done:false}};
   if(b.action==="admin")return{ok:true,classes:Array.from({length:CLASSES},(_,i)=>({ban:i+1,saved:mk(i+1).rows.length,done:mk(i+1).done}))};
   if(b.action==="classData"){const c=mk(b.ban);return{ok:true,ban:b.ban,done:c.done,rows:c.rows}}

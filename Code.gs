@@ -8,7 +8,8 @@ const ADMIN_PASSWORD = '여기에-비밀번호';
 const CLASSES = 6;      // 반 수
 const MAX_NO = 40;      // 번호 최댓값(여유 있게)
 
-const HEAD = ['번호', '이름', '단어', '1번 칸', '2번 칸', '3번 칸', '4번 칸', '저장 시각', '데이터'];
+const HEAD = ['번호', '이름', '단어', '1번 칸', '2번 칸', '3번 칸', '4번 칸', '저장 시각', '데이터', '작품명', '원소 특징', '단어 의미', '최애 칸', '이유'];
+const DATA_COL = 9; // 숨긴 '데이터' 열 위치 (바꾸지 마세요)
 const STATE = '완료 현황';
 
 /* 처음 한 번 실행: 시트 탭을 만들고 권한을 승인해요 */
@@ -49,7 +50,10 @@ function sheetOf_(ban) {
     sh.appendRow(HEAD);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#85CED1');
-    sh.hideColumns(HEAD.length);
+    sh.hideColumns(DATA_COL);
+  } else if (sh.getLastColumn() < HEAD.length) {
+    // 예전 버전 시트에 '작품 설명서' 열 머리글을 더해요
+    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#85CED1');
   }
   return sh;
 }
@@ -98,9 +102,9 @@ function load_(r) {
   const s = checkStudent_(r);
   const sh = sheetOf_(s.ban), row = findRow_(sh, s.no), locked = isLocked_(s.ban);
   if (!row) return { ok: true, status: 'new', locked: locked };
-  const v = sh.getRange(row, 1, 1, HEAD.length).getValues()[0];
+  const v = sh.getRange(row, 1, 1, DATA_COL).getValues()[0];
   if (String(v[1]).trim() !== s.name) return { ok: true, status: 'conflict', locked: locked, savedName: mask_(v[1]) };
-  return { ok: true, status: 'mine', locked: locked, data: JSON.parse(v[8] || '{}') };
+  return { ok: true, status: 'mine', locked: locked, data: JSON.parse(v[DATA_COL - 1] || '{}') };
 }
 
 function save_(r) {
@@ -121,6 +125,18 @@ function save_(r) {
     throw new Error('빈 칸이 있어요');
   });
   const word = String(r.word || '').replace(/[^A-Za-z·]/g, '').slice(0, 20);
+  const d = r.desc || {};
+  const txt = function (x, n) { return String(x || '').replace(/[\u0000-\u0009\u000B-\u001F]/g, '').trim().slice(0, n); };
+  const desc = {
+    title: txt(d.title, 30),
+    meaning: txt(d.meaning, 300),
+    fav: Number(d.fav) >= 0 && Number(d.fav) <= 3 ? Number(d.fav) : -1,
+    reason: txt(d.reason, 300),
+    feats: (Array.isArray(d.feats) ? d.feats : []).slice(0, 4).map(function (f) {
+      return { z: Number(f.z) || 0, text: txt(f.text, 200) };
+    })
+  };
+  if (!desc.title || !desc.meaning || desc.fav < 0 || !desc.reason) return { ok: false, msg: '작품 설명서를 모두 적어 주세요' };
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -132,8 +148,14 @@ function save_(r) {
       return { ok: false, code: 'conflict', msg: s.no + '번은 이미 다른 이름으로 저장돼 있어요. 번호를 확인해 주세요' };
     }
     const cells = clean.map(function (x) { return x.type === 'el' ? x.sym + ' (' + x.z + ')' : x.ch; });
-    const data = { word: word, slots: clean.map(function (x) { return x.type === 'el' ? { type: 'el', z: x.z } : { type: 'emoji', ch: x.ch }; }) };
-    const vals = [s.no, s.name, word].concat(cells, [new Date(), JSON.stringify(data)]);
+    const data = { word: word, slots: clean.map(function (x) { return x.type === 'el' ? { type: 'el', z: x.z } : { type: 'emoji', ch: x.ch }; }), desc: desc };
+    const safe = function (t) { return /^[=+\-@]/.test(t) ? "'" + t : t; };
+    const featTxt = desc.feats.filter(function (f) { return f.text; }).map(function (f) {
+      const c = clean.filter(function (x) { return x.type === 'el' && x.z === f.z; })[0];
+      return (c ? c.sym : f.z) + ': ' + f.text;
+    }).join('\n');
+    const vals = [s.no, s.name, word].concat(cells, [new Date(), JSON.stringify(data),
+      safe(desc.title), safe(featTxt), safe(desc.meaning), cells[desc.fav], safe(desc.reason)]);
     if (row) {
       sh.getRange(row, 1, 1, HEAD.length).setValues([vals]);
     } else {
@@ -165,8 +187,8 @@ function admin_(r) {
 function classData_(r) {
   checkPw_(r);
   const sh = sheetOf_(r.ban), last = sh.getLastRow();
-  const rows = last < 2 ? [] : sh.getRange(2, 1, last - 1, HEAD.length).getValues().map(function (v) {
-    return { no: Number(v[0]), name: String(v[1]), word: String(v[2]), time: v[7] ? String(v[7]) : '', data: JSON.parse(v[8] || '{}') };
+  const rows = last < 2 ? [] : sh.getRange(2, 1, last - 1, DATA_COL).getValues().map(function (v) {
+    return { no: Number(v[0]), name: String(v[1]), word: String(v[2]), time: v[7] ? String(v[7]) : '', data: JSON.parse(v[DATA_COL - 1] || '{}') };
   });
   return { ok: true, ban: Number(r.ban), done: isLocked_(r.ban), rows: rows };
 }
