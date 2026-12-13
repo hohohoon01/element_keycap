@@ -25,7 +25,7 @@ function doGet() {
 function doPost(e) {
   try {
     const req = JSON.parse(e.postData.contents);
-    const fns = { load: load_, save: save_, admin: admin_, classData: classData_, complete: complete_ };
+    const fns = { load: load_, save: save_, admin: admin_, classData: classData_, complete: complete_, del: del_ };
     const fn = fns[req.action];
     if (!fn) return json_({ ok: false, msg: '알 수 없는 요청이에요' });
     return json_(fn(req));
@@ -200,4 +200,22 @@ function complete_(r) {
   const sh = stateSheet_();
   sh.getRange(ban + 1, 2, 1, 2).setValues([[!!r.done, r.done ? new Date() : '']]);
   return { ok: true, ban: ban, done: !!r.done };
+}
+
+function del_(r) {
+  checkPw_(r);
+  const ban = Number(r.ban), no = Number(r.no);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheetOf_(ban), row = findRow_(sh, no);
+    if (!row) return { ok: false, msg: no + '번 기록을 찾지 못했어요. 새로고침해 주세요' };
+    if (r.name && String(sh.getRange(row, 2).getValue()).trim() !== String(r.name).trim()) {
+      return { ok: false, msg: '시트 내용이 바뀌었어요. 새로고침한 뒤 다시 해 주세요' };
+    }
+    sh.deleteRow(row);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
 }

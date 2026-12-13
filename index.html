@@ -348,6 +348,9 @@ textarea{width:100%;border-radius:14px;border:2px solid var(--line);background:v
 .srow .nm{font-weight:800}
 .srow .cp{display:grid;grid-template-columns:repeat(4,40px);gap:5px}
 .srow.miss{border-style:dashed;opacity:.65}
+.srow{position:relative;padding-right:52px!important}
+.srow .del{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:12px;background:var(--aqua-l);font-size:18px}
+.srow .del:hover{background:#FFE1DC}
 .act{display:flex;flex-wrap:wrap;gap:10px}
 .act .go{background:var(--coral);color:#fff;border-radius:14px;padding:14px 20px;font-weight:800;font-size:17px;box-shadow:0 4px 0 #D9584A}
 #print{padding:18px 12px 40px}
@@ -964,7 +967,7 @@ function renderClass(){
     const r=byNo[i];
     if(!r){list.push(`<div class="srow miss"><span class="no">${i}</span><span class="nm">미저장</span><span class="note" style="margin:0">아직 저장하지 않았어요</span></div>`);continue}
     const sl=(r.data.slots||[]).map(slotV);
-    list.push(`<div class="srow"><span class="no">${i}</span><span class="nm">${esc(r.name)} <small class="note">${esc(r.word||"")}${r.data.desc&&r.data.desc.title?" · 「"+esc(r.data.desc.title)+"」":" · 설명서 없음"}</small></span><div class="cp">${sl.map(v=>capHTML(v)).join("")}</div></div>`);
+    list.push(`<div class="srow"><button class="del" data-del="${i}" aria-label="${i}번 ${esc(r.name)} 삭제">🗑</button><span class="no">${i}</span><span class="nm">${esc(r.name)} <small class="note">${esc(r.word||"")}${r.data.desc&&r.data.desc.title?" · 「"+esc(r.data.desc.title)+"」":" · 설명서 없음"}</small></span><div class="cp">${sl.map(v=>capHTML(v)).join("")}</div></div>`);
   }
   $("stuList").innerHTML=list.join("")||`<p class="note">아직 저장한 학생이 없어요.</p>`;
 }
@@ -986,6 +989,19 @@ async function setDone(done){
   try{await tapi({action:"complete",ban:T.ban,done});closeModal();await openClass(T.ban);toast(done?"완료했어요. 이제 학생들은 고칠 수 없어요":"완료를 취소했어요");if(done)openPrint()}
   catch(err){closeModal();toast(err.message)}
 }
+
+$("stuList").onclick=e=>{
+  const b=e.target.closest("[data-del]");if(!b)return;
+  const r=T.data.rows.find(x=>x.no===+b.dataset.del);if(!r)return;
+  openModal(`<h3>${T.ban}반 ${r.no}번 ${esc(r.name)}<br>기록을 삭제할까요?</h3><div class="caps">${(r.data.slots||[]).map(slotV).map(v=>capHTML(v)).join("")}</div>
+   <p>키캡과 작품 설명서가 구글 시트에서 지워지고 <b>되돌릴 수 없어요.</b><br>학생은 다시 처음부터 만들어 제출할 수 있어요.${T.data.done?"<br>(이 반은 완료 상태라 학생이 다시 제출하려면 완료 취소가 필요해요.)":""}</p>
+   <div class="row2"><button data-close>취소</button><button class="go" id="okDel">삭제</button></div>`);
+  $("okDel").onclick=async()=>{
+    const ok=$("okDel");ok.disabled=true;ok.textContent="삭제 중…";
+    try{await tapi({action:"del",ban:T.ban,no:r.no,name:r.name});closeModal();toast(`${r.no}번 ${r.name} 기록을 삭제했어요`);await openClass(T.ban)}
+    catch(err){closeModal();toast(err.message)}
+  };
+};
 
 /* ---------- 전자칠판 게시판 ---------- */
 const PC=["#FFF3A8","#FFD1DC","#C8F2D4","#DCD0FF","#C9ECFF","#FFDDB5"];
@@ -1081,6 +1097,7 @@ function demoApi(b){
   if(b.action==="admin")return{ok:true,classes:Array.from({length:CLASSES},(_,i)=>({ban:i+1,saved:mk(i+1).rows.length,done:mk(i+1).done}))};
   if(b.action==="classData"){const c=mk(b.ban);return{ok:true,ban:b.ban,done:c.done,rows:c.rows}}
   if(b.action==="complete"){mk(b.ban).done=!!b.done;return{ok:true}}
+  if(b.action==="del"){const c=mk(b.ban);c.rows=c.rows.filter(r=>r.no!==b.no);return{ok:true}}
 }
 
 /* ---------- 공통 ---------- */
