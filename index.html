@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원소 키캡 메이커</title>
+<meta name="claude:search" content="중학교 2학년이 원소기호 4개로 영어 단어나 이름 이니셜을 만들어 4구 키캡 키링을 꾸미는 수업용 웹앱입니다. 심리테스트, 원소 가챠 뽑기, 단어 판별기, 이니셜 추천, 성질별 색으로 구분한 주기율표가 있고 고른 키캡을 구글 시트에 저장합니다. 청록색 톤의 태블릿용 화면입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Barlow+Condensed:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--aqua:#85CED1;--aqua-l:light-dark(#E4F5F5,#12333A);--bg:light-dark(#F4FBFB,#0B2328);--card:light-dark(#FFFFFF,#123038);
+--ink:light-dark(#0E3B43,#E4F5F5);--mute:light-dark(#4F7479,#9CC3C6);--line:light-dark(#CFE8E9,#24505A);
+--deep:#0E5560;--coral:#FF7A6B;--sun:#FFD36E;
+--metal:#FFC2B4;--trans:#FFE29A;--semi:#D4C4F5;--non:#BFE8B0;--noble:#9BD8F0;
+--r:18px;--fd:'Fredoka',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Pretendard Variable',Pretendard,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:14px;padding:12px clamp(16px,3vw,32px);background:var(--aqua);color:#0E3B43}
+.top h1{font:700 24px/1 var(--fd);letter-spacing:.2px}
+.top .who{margin-left:auto;font-weight:700;background:#ffffffaa;padding:8px 14px;border-radius:99px;font-size:16px}
+.logo{display:flex;gap:4px}
+.home{display:flex;align-items:center;gap:14px;padding:0;border-radius:10px}
+.logo i{width:26px;height:26px;border:2px solid #0E3B43;border-radius:7px;display:grid;place-items:center;font:700 13px/1 var(--fd);font-style:normal;background:#fff}
+</style>
+<header class="top">
+  <h1><button class="home" id="homeBtn" aria-label="원소 키캡 메이커, 처음 화면으로"><span class="logo" aria-hidden="true"><i>El</i><i>Ke</i></span>원소 키캡 메이커</button></h1>
+  <div class="who hide" id="who"></div>
+</header>
+
+<!-- ============ 1. 로그인 ============ -->
+<style>
+#login{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);padding:clamp(16px,3vw,40px);max-width:1280px;margin:auto;min-height:calc(100dvh - 60px);align-items:center}
+.hero{background:var(--aqua);border-radius:28px;min-height:520px;position:relative;overflow:hidden;display:grid;place-items:center;padding:30px}
+.hero::before{content:"";position:absolute;inset:auto -10% -35% -10%;height:70%;background:radial-gradient(closest-side,#ffffff66,transparent);}
+.ring{width:84px;height:84px;border:9px solid #E8F0F0;border-radius:50%;box-shadow:inset 0 0 0 2px #9FB5B6,0 2px 0 #7FA0A2;position:relative;z-index:1;margin:0 auto -6px}
+.chain{width:6px;height:30px;background:repeating-linear-gradient(#cfdcdc 0 6px,#9FB5B6 6px 8px);margin:auto;position:relative;z-index:1}
+.board{position:relative;z-index:1;background:#fff;border-radius:22px;padding:16px;display:flex;gap:10px;box-shadow:0 14px 0 #5FAFB3,0 20px 40px #0E3B4333}
+.hero-cap{width:clamp(72px,8vw,104px)}
+.hero p{position:relative;z-index:1;margin:26px 0 0;text-align:center;font-weight:700;color:#0E3B43;font-size:19px}
+.hero small{display:block;font-weight:500;opacity:.75;font-size:15px}
+.form h2{font-size:clamp(30px,3.4vw,44px);margin-bottom:6px}
+.form .sub{color:var(--mute);margin:0 0 20px}
+.lab{font-weight:700;margin:16px 0 8px;display:block}
+.pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.pill{height:52px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:700;font-size:18px}
+.pill[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.inp{width:100%;height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 16px;font-size:20px}
+.big{width:100%;height:64px;border-radius:18px;background:var(--coral);color:#fff;font-weight:800;font-size:21px;margin-top:22px;box-shadow:0 5px 0 #D9584A}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #D9584A}
+.tlink{display:block;margin:18px auto 0;color:var(--mute);text-decoration:underline;font-size:15px}
+@media(max-width:860px){#login{grid-template-columns:1fr}.hero{min-height:340px}}
+</style>
+<main id="login">
+  <section class="hero" aria-label="키캡 키링 예시">
+    <div>
+      <div class="ring"></div><div class="chain"></div>
+      <div class="board" id="heroBoard"></div>
+      <p id="heroWord">GENIUS<small>Ge · Ni · U · S</small></p>
+    </div>
+  </section>
+  <section class="form">
+    <h2>나만의 원소 키링 만들기</h2>
+    <p class="sub">원소기호 4개로 단어나 내 이름 이니셜을 만들어요.</p>
+    <span class="lab">2학년 몇 반?</span>
+    <div class="pills" id="banPills"></div>
+    <span class="lab">번호</span>
+    <div class="pills" id="noPills"></div>
+    <label class="lab" for="nameIn">이름</label>
+    <input class="inp" id="nameIn" maxlength="10" autocomplete="off" placeholder="예: 김나은">
+    <button class="big" id="startBtn">시작하기</button>
+    <button class="tlink" id="teacherBtn">선생님 페이지</button>
+  </section>
+</main>
+
+<!-- ============ 2. 메이커 ============ -->
+<style>
+#maker{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;padding:18px clamp(14px,2.4vw,28px) 28px;max-width:1400px;margin:auto}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;height:58px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:18px}
+.tab[aria-selected=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.panel{background:var(--card);border-radius:24px;padding:clamp(16px,2vw,24px);border:2px solid var(--line);min-height:560px}
+aside.mine{position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:0!important;background:var(--aqua);color:#0E3B43;border-radius:24px;padding:18px}
+.mine h3{font-size:20px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.mine h3 span{font:600 15px/1 'Pretendard Variable',sans-serif;opacity:.7;margin-left:auto}
+.slots{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;background:#fff;border-radius:20px;padding:14px}
+.slot{position:relative;border-radius:18px;padding:4px;border:3px solid transparent}
+.slot.sel{border-color:var(--coral)}
+.slot .n{position:absolute;top:-10px;left:-8px;background:#0E3B43;color:#fff;font:700 12px/1 var(--fd);border-radius:99px;padding:5px 7px;z-index:2}
+.wordbar{margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:18px}
+.wordbar button{background:#ffffffcc;border-radius:99px;padding:7px 12px;font-size:14px;font-weight:700}
+.tools{margin-top:12px;background:#ffffffb3;border-radius:16px;padding:12px}
+.tools p{margin:0 0 8px;font-weight:700;font-size:15px}
+.emo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.emo button{height:44px;border-radius:12px;background:#fff;font-size:24px}
+.row2{display:flex;gap:8px;margin-top:8px}
+.row2 button{flex:1;height:46px;border-radius:12px;background:#fff;font-weight:700;font-size:15px}
+.save{position:sticky;bottom:0;border:10px solid var(--aqua);border-width:10px 0 14px;box-sizing:content-box;background-clip:padding-box;width:100%;height:60px;border-radius:16px;background:var(--coral);color:#fff;font-weight:800;font-size:20px;margin-top:12px;box-shadow:0 5px 0 #D9584A}
+@media(max-width:900px){#maker{grid-template-columns:1fr}aside.mine{position:static;order:-1}.slots{grid-template-columns:repeat(4,1fr)}}
+</style>
+<main id="maker" class="hide">
+  <section>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="word" aria-selected="true">🔤 단어 만들기</button>
+      <button class="tab" role="tab" data-tab="init" aria-selected="false">🙋 이니셜 만들기</button>
+      <button class="tab" role="tab" data-tab="table" aria-selected="false">🧪 주기율표</button>
+    </div>
+    <div class="panel" id="pWord"></div>
+    <div class="panel hide" id="pInit"></div>
+    <div class="panel hide" id="pTable"></div>
+  </section>
+  <aside class="mine">
+    <h3>내 키캡 <span>칸을 눌러 바꾸기</span></h3>
+    <div class="slots" id="slots"></div>
+    <div class="wordbar" id="wordbar"></div>
+    <div class="tools">
+      <p id="toolTitle">빈 칸 꾸미기</p>
+      <div class="emo" id="emo"></div>
+      <div class="row2"><button id="pickEl">🧪 원소 고르기</button><button id="clearSlot">지우기</button></div>
+    </div>
+    <button class="save" id="saveBtn">저장하기</button>
+  </aside>
+</main>
+
+<!-- 키캡 -->
+<style>
+.cap{aspect-ratio:1;border-radius:22%;border:2px solid #0E3B43;background:#fff;position:relative;display:grid;place-items:center;color:#0E3B43;container-type:inline-size;box-shadow:0 4px 0 #0E3B4326}
+.cap .z{position:absolute;top:7%;left:9%;font:600 13cqw/1 var(--fd)}
+.cap .s{font:700 42cqw/1 var(--fd);margin-top:-6%}
+.cap .nm{position:absolute;bottom:7%;left:4%;right:4%;text-align:center;font:600 13cqw/1 'Barlow Condensed',sans-serif;white-space:nowrap;overflow:hidden}
+.cap .e{font-size:52cqw;line-height:1}
+.cap.empty{border-style:dashed;background:#ffffff80;box-shadow:none}
+.cap.empty::after{content:"+";font:600 34cqw/1 var(--fd);opacity:.35}
+.c-metal{background:var(--metal)}.c-trans{background:var(--trans)}.c-semi{background:var(--semi)}.c-non{background:var(--non)}.c-noble{background:var(--noble)}
+</style>
+
+<!-- 단어 탭 -->
+<style>
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.mode{border-radius:18px;padding:14px;text-align:left;background:var(--aqua-l);border:2px solid transparent;min-height:92px}
+.mode b{display:block;font-size:19px}.mode small{color:var(--mute);font-size:14px}
+.mode[aria-pressed=true]{border-color:var(--deep);background:var(--card)}
+.mini{display:inline-flex;gap:3px;vertical-align:middle}
+.mini i{font:600 14px/1 var(--fd);font-style:normal;border:1.5px solid #0E3B43;border-radius:6px;padding:4px 4px;min-width:26px;text-align:center;color:#0E3B43}
+.qcard{max-width:760px;margin:auto;text-align:center}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.dots i{width:30px;height:8px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--coral)}
+.qcard h3{font-size:clamp(22px,2.6vw,30px);margin-bottom:18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{min-height:92px;border-radius:18px;background:var(--aqua-l);font-size:19px;font-weight:700;padding:12px;border:2px solid transparent}
+.opt:active{border-color:var(--deep)}
+.opt span{display:block;font-size:32px;margin-bottom:4px}
+.result{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:center;background:var(--aqua-l);border-radius:20px;padding:18px;margin-bottom:16px}
+.result .cap{width:150px;margin:auto}
+.result h3{font-size:28px;margin-bottom:6px}.result p{margin:0;color:var(--mute)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.chip{border-radius:16px;background:var(--card);border:2px solid var(--line);padding:10px 12px;text-align:left;display:grid;gap:6px}
+.chip b{font:700 19px/1 var(--fd);letter-spacing:.5px}.chip small{color:var(--mute);font-size:14px}
+.chip.on{border-color:var(--coral);background:#FFF1EE}
+.best{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;border-radius:18px;background:var(--card);border:2px solid var(--line);padding:12px 14px}
+.brow .rk{font:700 24px/1 var(--fd);color:var(--coral);text-align:center}
+.brow .bw{margin:0 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brow .bw b{font:700 24px/1 var(--fd);letter-spacing:.5px}.brow .bw small{color:var(--mute);font-size:15px}
+.brow .bc{display:flex;gap:6px}.brow .bc>div{width:52px}
+.brow .put{background:var(--coral);color:#fff;border-radius:12px;padding:12px 16px;font-weight:800;white-space:nowrap;box-shadow:0 4px 0 #D9584A}
+.brow .put:active{transform:translateY(2px);box-shadow:0 2px 0 #D9584A}
+.brow.on{border-color:var(--coral);background:#FFF1EE;color:#0E3B43}
+.ghost{border-radius:12px;background:var(--aqua-l);padding:10px 16px;font-weight:700}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filt button{border-radius:99px;padding:9px 14px;background:var(--aqua-l);font-weight:700;font-size:15px}
+.filt button[aria-pressed=true]{background:var(--deep);color:#fff}
+@media(max-width:640px){.modes,.opts{grid-template-columns:1fr}.result{grid-template-columns:1fr}.brow{grid-template-columns:36px minmax(0,1fr)}.brow .put{grid-column:1/-1}}
+</style>
+
+<!-- 가챠 -->
+<style>
+.gacha{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center}
+.mach{position:relative;width:100%;max-width:300px;margin:auto}
+.globe{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#E4F5F5 60%,#bfe3e4);border:6px solid #0E5560;position:relative;overflow:hidden}
+.globe i{position:absolute;width:24%;aspect-ratio:1;border-radius:50%;border:3px solid #0E3B4355}
+.globe i::after{content:"";position:absolute;left:0;right:0;top:48%;height:3px;background:#0E3B4344}
+.mbody{background:var(--coral);height:110px;border-radius:0 0 26px 26px;margin:-14px 10% 0;position:relative;display:grid;place-items:center}
+.slotm{width:70px;height:46px;background:#0E3B43;border-radius:12px}
+.knob{position:absolute;right:16px;top:22px;width:46px;height:46px;border-radius:50%;background:var(--sun);border:4px solid #0E3B43}
+.shake .globe{animation:sh .12s linear 10}
+.globe i{animation:bob 2s ease-in-out infinite alternate}
+.globe i:nth-child(3n){animation-duration:2.6s;animation-delay:-.8s}
+.globe i:nth-child(3n+1){animation-delay:-1.3s}
+@keyframes bob{to{transform:translateY(-8%) rotate(8deg)}}
+.tray{position:relative;height:66px;margin:4px 24% 0;border:4px solid #0E5560;border-top:0;border-radius:0 0 22px 22px;background:#ffffff66}
+.capsule{position:absolute;left:calc(50% - 26px);bottom:6px;width:52px;height:52px;z-index:3}
+.capsule::before,.capsule::after{content:"";position:absolute;left:0;right:0;height:50%;border:3px solid #0E3B43}
+.capsule::before{bottom:0;background:#fff;border-radius:0 0 26px 26px;border-top-width:1.5px}
+.capsule::after{top:0;background:var(--cc,var(--coral));border-radius:26px 26px 0 0;border-bottom-width:1.5px;transition:transform .35s cubic-bezier(.2,1.6,.4,1);transform-origin:0 100%}
+.capsule.open::after{transform:translate(-6px,-14px) rotate(-40deg)}
+.shake .knob{animation:sp 1.3s ease}
+@keyframes sh{0%,100%{transform:translate(0)}25%{transform:translate(-5px,2px) rotate(-3deg)}75%{transform:translate(5px,-2px) rotate(3deg)}}
+@keyframes sp{to{transform:rotate(540deg)}}
+.prize{border-radius:22px;background:var(--aqua-l);padding:20px;text-align:center;min-height:250px;display:grid;place-items:center}
+.prize.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.prize .w{font:700 44px/1 var(--fd);margin:10px 0}
+.prize .caps{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.prize .caps>div{width:76px}
+.cnt{color:var(--mute);font-size:14px;margin-top:8px}
+@media(max-width:700px){.gacha{grid-template-columns:1fr}}
+</style>
+
+<!-- 이니셜 / 주기율표 -->
+<style>
+.seg{display:inline-flex;background:var(--aqua-l);border-radius:14px;padding:4px;margin:8px 0 16px}
+.seg button{padding:10px 16px;border-radius:11px;font-weight:700;font-size:16px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 6px #0E3B431f}
+.syl{display:grid;grid-template-columns:70px 90px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:2px dashed var(--line)}
+.syl .k{font-size:38px;font-weight:800;text-align:center}
+.syl input{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);text-align:center;font:600 20px/1 var(--fd);text-transform:lowercase}
+.syl input.L{text-transform:uppercase}
+.cands{display:flex;flex-wrap:wrap;gap:8px}
+.cand{width:84px;display:grid;gap:4px;justify-items:center;border-radius:14px;padding:6px;border:3px solid transparent}
+.cand .cap{width:64px;box-shadow:none}
+.cand small{font-size:12px;color:var(--mute);font-weight:700}
+.cand[aria-pressed=true]{border-color:var(--coral);background:#FFF1EE}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.ptab{container-type:inline-size;overflow-x:auto}
+.pt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:.35cqw;min-width:640px}
+.el{aspect-ratio:1;border-radius:18%;border:1.5px solid #0E3B4366;display:grid;place-items:center;position:relative;color:#0E3B43;padding:0}
+.el b{font:700 2.1cqw/1 var(--fd)}
+.el small{position:absolute;top:6%;left:9%;font:600 .95cqw/1 var(--fd)}
+.el.ph{background:var(--aqua-l);border-style:dashed;font-size:.9cqw;color:var(--mute)}
+.el.dim{opacity:.18}
+.el.on{outline:3px solid var(--coral);outline-offset:1px;z-index:1}
+.gap{grid-column:1/-1;height:1.2cqw}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.legend button{display:flex;align-items:center;gap:8px;border-radius:99px;padding:8px 14px;background:var(--aqua-l);font-weight:700;font-size:15px;border:2px solid transparent}
+.legend button i{width:18px;height:18px;border-radius:5px;border:1.5px solid #0E3B4366}
+.legend button[aria-pressed=true]{border-color:var(--deep)}
+.info{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--aqua-l);border-radius:20px;padding:14px 18px;margin-bottom:12px;min-height:150px}
+.info .cap{width:120px}
+.info h3{font-size:26px}.info p{margin:4px 0 0;color:var(--mute)}
+.pickbar{background:var(--coral);color:#fff;font-weight:800;border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.pickbar button{margin-left:auto;background:#fff;color:var(--coral);border-radius:10px;padding:8px 12px;font-weight:800}
+</style>
+
+<!-- 완료 / 모달 / 토스트 -->
+<style>
+#done{max-width:760px;margin:40px auto;padding:0 20px;text-align:center}
+#done h2{font-size:40px;margin:18px 0 8px}
+#done .caps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;background:var(--aqua);padding:22px;border-radius:28px}
+#done .ghost{margin-top:14px}
+.modal{position:fixed;inset:0;background:#0B232899;display:grid;place-items:center;padding:20px;z-index:50}
+.box{background:var(--card);border-radius:24px;padding:24px;max-width:520px;width:100%;text-align:center}
+.box .caps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.box .row2 button{height:54px;border-radius:14px;background:var(--aqua-l);font-weight:800}
+.box .row2 button.go{background:var(--coral);color:#fff}
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,40px);opacity:0;background:#0E3B43;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;transition:.25s;z-index:60;max-width:90vw}
+#toast.on{transform:translate(-50%,0);opacity:1}
+.demo{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 0}
+</style>
+<main id="done" class="hide">
+  <div class="caps" id="doneCaps"></div>
+  <h2 id="doneTitle">저장했어요! 🎉</h2>
+  <p id="doneTxt"></p>
+  <button class="big" id="againBtn" style="max-width:360px">다시 꾸미기</button><br>
+  <button class="ghost" id="homeBtn2">처음 화면으로</button>
+  <p class="demo" id="demoNote">지금은 서버 주소가 없어서 구글 시트에는 저장되지 않아요.</p>
+</main>
+<div class="modal hide" id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const NAMES="Hydrogen 수소|Helium 헬륨|Lithium 리튬|Beryllium 베릴륨|Boron 붕소|Carbon 탄소|Nitrogen 질소|Oxygen 산소|Fluorine 플루오린|Neon 네온|Sodium 소듐(나트륨)|Magnesium 마그네슘|Aluminium 알루미늄|Silicon 규소|Phosphorus 인|Sulfur 황|Chlorine 염소|Argon 아르곤|Potassium 포타슘(칼륨)|Calcium 칼슘|Scandium 스칸듐|Titanium 타이타늄|Vanadium 바나듐|Chromium 크로뮴|Manganese 망가니즈|Iron 철|Cobalt 코발트|Nickel 니켈|Copper 구리|Zinc 아연|Gallium 갈륨|Germanium 저마늄|Arsenic 비소|Selenium 셀레늄|Bromine 브로민|Krypton 크립톤|Rubidium 루비듐|Strontium 스트론튬|Yttrium 이트륨|Zirconium 지르코늄|Niobium 나이오븀|Molybdenum 몰리브데넘|Technetium 테크네튬|Ruthenium 루테늄|Rhodium 로듐|Palladium 팔라듐|Silver 은|Cadmium 카드뮴|Indium 인듐|Tin 주석|Antimony 안티모니|Tellurium 텔루륨|Iodine 아이오딘|Xenon 제논|Caesium 세슘|Barium 바륨|Lanthanum 란타넘|Cerium 세륨|Praseodymium 프라세오디뮴|Neodymium 네오디뮴|Promethium 프로메튬|Samarium 사마륨|Europium 유로퓸|Gadolinium 가돌리늄|Terbium 터븀|Dysprosium 디스프로슘|Holmium 홀뮴|Erbium 어븀|Thulium 툴륨|Ytterbium 이터븀|Lutetium 루테튬|Hafnium 하프늄|Tantalum 탄탈럼|Tungsten 텅스텐|Rhenium 레늄|Osmium 오스뮴|Iridium 이리듐|Platinum 백금|Gold 금|Mercury 수은|Thallium 탈륨|Lead 납|Bismuth 비스무트|Polonium 폴로늄|Astatine 아스타틴|Radon 라돈|Francium 프랑슘|Radium 라듐|Actinium 악티늄|Thorium 토륨|Protactinium 프로트악티늄|Uranium 우라늄|Neptunium 넵투늄|Plutonium 플루토늄|Americium 아메리슘|Curium 퀴륨|Berkelium 버클륨|Californium 캘리포늄|Einsteinium 아인슈타이늄|Fermium 페르뮴|Mendelevium 멘델레븀|Nobelium 노벨륨|Lawrencium 로렌슘|Rutherfordium 러더포듐|Dubnium 더브늄|Seaborgium 시보귬|Bohrium 보륨|Hassium 하슘|Meitnerium 마이트너륨|Darmstadtium 다름슈타튬|Roentgenium 뢴트게늄|Copernicium 코페르니슘|Nihonium 니호늄|Flerovium 플레로븀|Moscovium 모스코븀|Livermorium 리버모륨|Tennessine 테네신|Oganesson 오가네손".split("|");
+const SYMS="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+const NOBLE=[2,10,18,36,54,86,118],NON=[1,6,7,8,9,15,16,17,34,35,53,117],SEMI=[5,14,32,33,51,52,85];
+const CATS={metal:"금속",trans:"전이금속",semi:"준금속",non:"비금속",noble:"비활성 기체"};
+const inR=(z,a,b)=>z>=a&&z<=b;
+const catOf=z=>NOBLE.includes(z)?"noble":NON.includes(z)?"non":SEMI.includes(z)?"semi":(inR(z,21,30)||inR(z,39,48)||inR(z,57,80)||inR(z,89,112))?"trans":"metal";
+const posOf=z=>{
+  if(z==1)return[1,1];if(z==2)return[1,18];
+  if(z<=10)return[2,z<=4?z-2:z+8];
+  if(z<=18)return[3,z<=12?z-10:z];
+  if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];
+  if(z<=86)return z<=56?[6,z-54]:z<=71?[9,z-54]:[6,z-68];
+  return z<=88?[7,z-86]:z<=103?[10,z-86]:[7,z-100];
+};
+const EL=SYMS.map((s,i)=>{const z=i+1,[en,...ko]=NAMES[i].split(" ");return{z,s,en,ko:ko.join(" "),cat:catOf(z),pos:posOf(z)}});
+const BY={};EL.forEach(e=>BY[e.s.toLowerCase()]=e);
+
+const WORDS=[["POWER","힘","energy"],["SUPER","슈퍼","energy"],["SPARK","불꽃","energy"],["HERO","영웅","energy"],["WIN","승리","energy"],["FIRE","불","energy"],["TITAN","거인","energy"],["BOSS","보스","energy"],["ACES","최고 실력자들","energy"],["PRO","프로","energy"],["BRAVO","브라보","energy"],["CHEERS","응원해","energy"],["WOW","와우","energy"],["YES","좋아","energy"],["FUN","재미","energy"],["POP","팡!","energy"],["VIBES","분위기","energy"],["SONIC","음속","energy"],["KPOP","케이팝","energy"],["VIP","귀빈","energy"],["YAS","예스!","energy"],["PRAISE","칭찬","energy"],["ICON","아이콘","energy"],["FLY","날다","energy"],["SKI","스키","energy"],["HYPER","하이퍼","energy"],["COACH","코치","energy"],["CAPTAIN","캡틴","energy"],["RACE","경주","energy"],["ACTION","액션","energy"],["FLASH","섬광","energy"],["SCORE","점수","energy"],["CHEER","응원","energy"],["OK","오케이","energy"],["OOPS","웁스!","energy"],["BOO","깜짝이야","energy"],["OHNO","오 노!","energy"],["YUP","응!","energy"],["MOON","달","dream"],["LUNA","루나","dream"],["WISH","소원","dream"],["SKY","하늘","dream"],["SNOW","눈","dream"],["RAIN","비","dream"],["IRIS","붓꽃","dream"],["BLISS","더없는 행복","dream"],["OASIS","오아시스","dream"],["NEBULA","성운","dream"],["COSMOS","우주","dream"],["UNICORN","유니콘","dream"],["SHINE","빛나다","dream"],["NEON","네온","dream"],["OPAL","오팔","dream"],["RUBY","루비","dream"],["AMBER","호박 보석","dream"],["TEAL","청록색","dream"],["PINK","분홍","dream"],["CUTE","귀여운","dream"],["KISS","뽀뽀","dream"],["WITCH","마녀","dream"],["ICE","얼음","dream"],["LUCKY","행운의","dream"],["LUCK","행운","dream"],["SATURN","토성","dream"],["VIOLA","제비꽃","dream"],["LILAC","라일락","dream"],["POPPY","양귀비꽃","dream"],["CLOVER","클로버","dream"],["PRISM","프리즘","dream"],["HALO","후광","dream"],["SUN","태양","dream"],["GENIUS","천재","science"],["SILICON","규소","science"],["CARBON","탄소","science"],["IRON","철","science"],["ION","이온","science"],["GENES","유전자","science"],["BIO","생명","science"],["LASER","레이저","science"],["TECH","기술","science"],["CYBER","사이버","science"],["NANO","나노","science"],["SPACE","우주 공간","science"],["SCAN","스캔","science"],["WISE","지혜로운","science"],["CLASS","수업","science"],["NOOB","초보","science"],["WIFI","와이파이","science"],["PHONE","휴대폰","science"],["BYTES","바이트","science"],["TESLA","테슬라 자기장 단위","science"],["WATTS","와트 전력 단위","science"],["BOOK","책","science"],["SPHERE","구","science"],["CUBE","정육면체","science"],["CONE","원뿔","science"],["ARCH","아치","science"],["BIONIC","생체공학","science"],["TECHNO","테크노","science"],["HACKER","해커","science"],["SONAR","소나","science"],["INFO","정보","science"],["BACON","베이컨","food"],["CANDY","사탕","food"],["TACO","타코","food"],["NACHO","나초","food"],["BANANA","바나나","food"],["HONEY","꿀","food"],["CHOCO","초코","food"],["COCO","코코","food"],["BOBA","버블티","food"],["COLA","콜라","food"],["SOUP","수프","food"],["BUN","빵","food"],["SCONE","스콘","food"],["FRIES","감자튀김","food"],["SNACK","간식","food"],["CHEF","요리사","food"],["NUTS","견과류","food"],["SPICE","향신료","food"],["SAUCE","소스","food"],["CORN","옥수수","food"],["ONION","양파","food"],["SYRUP","시럽","food"],["KIWI","키위","food"],["HERBS","허브","food"],["CRISP","바삭한","food"],["CACAO","카카오","food"],["YAM","얌","food"],["CHOP","썰기","food"],["CAT","고양이","animal"],["BAT","박쥐","animal"],["BEAR","곰","animal"],["BEES","벌","animal"],["LION","사자","animal"],["HIPPO","하마","animal"],["RHINO","코뿔소","animal"],["PONY","조랑말","animal"],["PUP","강아지","animal"],["COW","소","animal"],["COBRA","코브라","animal"],["CRAB","게","animal"],["SEAL","물개","animal"],["FISH","물고기","animal"],["HERON","왜가리","animal"],["FINCH","되새","animal"],["BISON","들소","animal"],["HENS","암탉","animal"],["MOOSE","무스","animal"],["CUB","아기 곰","animal"],["SALMON","연어","animal"],["CROW","까마귀","animal"],["PONIES","조랑말들","animal"],["LIONS","사자들","animal"],["CATS","고양이들","animal"],["BFF","영원한 절친","heart"],["BRO","형·오빠","heart"],["SIS","언니·누나","heart"],["PAPA","아빠","heart"],["BABY","아기","heart"],["CARES","아끼다","heart"],["CARE","보살핌","heart"],["POLITE","예의 바른","heart"],["SINCERE","진실한","heart"],["NICE","착한","heart"],["HOUSE","집","heart"],["HI","안녕","heart"],["YO","요!","heart"],["SUP","안녕(슬랭)","heart"],["PRINCE","왕자","heart"],["HOLA","안녕(스페인어)","heart"],["NANA","할머니","heart"],["COUSIN","사촌","heart"],["BROS","형제들","heart"]];
+const TYPES={
+ energy:{e:"⚡",t:"폭발하는 나트륨형",s:"Na",lab:"에너지",d:"물에 닿으면 펑! 하는 나트륨처럼 에너지가 넘쳐요. 일단 부딪혀 보는 행동파!"},
+ dream:{e:"🌙",t:"빛나는 네온형",s:"Ne",lab:"감성",d:"전기를 만나면 은은하게 빛나는 네온처럼 감성이 풍부한 꿈꾸는 사람이에요."},
+ science:{e:"🧪",t:"탐구하는 규소형",s:"Si",lab:"탐구",d:"컴퓨터 칩 속 규소처럼 머리 회전이 빨라요. 궁금한 건 끝까지 파헤치는 탐구가!"},
+ food:{e:"🍰",t:"달콤한 탄소형",s:"C",lab:"먹방",d:"모든 음식의 뼈대는 탄소! 맛있는 걸 나누며 행복을 찾는 미식가예요."},
+ animal:{e:"🐾",t:"튼튼한 칼슘형",s:"Ca",lab:"동물",d:"뼈를 튼튼하게 만드는 칼슘처럼 생명을 아끼는 든든한 동물 친구예요."},
+ heart:{e:"💛",t:"모두와 붙는 산소형",s:"O",lab:"다정",d:"거의 모든 원소와 결합하는 산소처럼 누구와도 잘 어울려요."}
+};
+const BEST={energy:["SPARK","SUPER","POWER","HERO","KPOP"],dream:["UNICORN","NEBULA","COSMOS","WISH","LUNA"],science:["GENIUS","SILICON","CARBON","CYBER","TECH"],food:["BANANA","HONEY","BACON","CHOCO","TACO"],animal:["HIPPO","RHINO","BISON","LION","CAT"],heart:["SINCERE","POLITE","NICE","CARES","BFF"]};
+const QS=[
+ ["주말 아침, 눈 뜨자마자 하고 싶은 건?",[["🏃","밖에 나가서 뛰어놀기",["energy"]],["☁️","창밖 보며 멍때리기",["dream"]],["🥞","아침 메뉴부터 고민",["food"]],["💬","친구한테 톡 보내기",["heart"]]]],
+ ["과학 실험 모둠에서 나는?",[["🔥","일단 해 보는 행동대장",["energy"]],["📒","결과를 꼼꼼히 기록",["science"]],["😆","분위기 메이커",["heart"]],["🌱","생물 관찰 담당",["animal"]]]],
+ ["무인도에 딱 하나 가져간다면?",[["🔭","망원경",["dream","science"]],["🍜","라면 한 박스",["food"]],["🐶","반려동물",["animal"]],["🧑‍🤝‍🧑","베프",["heart"]]]],
+ ["나를 원소로 표현한다면?",[["💥","물에 닿으면 펑! 나트륨",["energy"]],["🌃","밤거리를 밝히는 네온",["dream"]],["🧠","컴퓨터 칩의 규소",["science"]],["🦴","뼈를 튼튼하게 칼슘",["animal"]]]],
+ ["키링을 달고 싶은 곳은?",[["🎒","운동 가방",["energy"]],["✏️","필통",["science"]],["🍪","간식 파우치",["food"]],["💞","친구와 커플 키링",["heart"]]]],
+ ["가장 좋아하는 이모티콘은?",[["🐱","동글동글 동물",["animal"]],["✨","반짝반짝 별",["dream"]],["🍩","맛있는 도넛",["food"]],["🤓","안경 쓴 천재",["science"]]]]
+];
+const EMOJI="❤️ 😊 🍀 🎅 ⭐ ❄️ 🎄 🐾 👑 ⚡ 🌸 🌙 🎵 🔥 🌈 🐱 🐶 🍓 ✨ 🎁 🧸 💎 🍩 ☁️".split(" ");
+const SURN={"김":"kim","이":"lee","박":"park","최":"choi","정":"jung","강":"kang","조":"cho","윤":"yoon","장":"jang","임":"lim","한":"han","오":"oh","서":"seo","신":"shin","권":"kwon","황":"hwang","안":"ahn","송":"song","류":"ryu","유":"yoo","전":"jeon","홍":"hong","고":"ko","문":"moon","양":"yang","손":"son","배":"bae","백":"baek","허":"heo","노":"noh","남":"nam","심":"shim","하":"ha","곽":"kwak","성":"sung","차":"cha","주":"joo","우":"woo","구":"koo","민":"min","나":"na","진":"jin","지":"ji","엄":"eom","채":"chae","원":"won","천":"chun","방":"bang","공":"kong","현":"hyun","함":"ham","변":"byun","염":"yeom","여":"yeo","추":"choo","도":"do","소":"so","석":"seok","선":"sun","설":"seol","마":"ma","길":"gil","연":"yeon","위":"wi","표":"pyo","명":"myung","기":"ki","반":"ban","왕":"wang","금":"keum","옥":"ok","육":"yook","인":"in","맹":"maeng","제":"je","모":"mo","탁":"tak","국":"kook","은":"eun","편":"pyun","용":"yong","라":"ra","목":"mok","봉":"bong","예":"ye"};
+const SIMILAR={j:["Ge","Zn","Zr"],q:["Cu","K"]};
+const CLASSES=6,MAXNO=29;
+/* ▼ Apps Script 웹 앱 주소. GitHub Pages(github.io)에서 열 때만 실제로 저장하고, 다른 곳(미리보기)에서는 연습 모드예요. */
+const SERVER="https://script.google.com/macros/s/AKfycbwrCnuyCkJl0FhUDNYpD7mJI9xdtD4-XK6SKYpZgDHq1MRaj3Zuhz26vMxmRBedchLP/exec";
+const API_URL=location.hostname.endsWith("github.io")?SERVER:"";
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={ban:0,no:0,name:"",slots:[null,null,null,null],sel:0,word:"",splits:[],si:0,picking:false,mode:"quiz",qi:0,score:{},qtype:null,gType:"all",gCount:0,gLast:null,iMode:"sound",syl:[],sylPick:[],tCat:null,tSel:6,locked:false};
+function resetWork(){Object.assign(st,{slots:[null,null,null,null],sel:0,word:"",splits:[],si:0,picking:false,mode:"quiz",qi:0,score:{},qtype:null,gCount:0,gLast:null,syl:[],sylPick:[],locked:false})}
+
+/* ---------- 서버 ---------- */
+async function api(body){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const r=await fetch(API_URL,{method:"POST",body:JSON.stringify(body),signal:ctl.signal});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return await r.json();
+  }finally{clearTimeout(tm)}
+}
+
+/* ---------- 키캡 그리기 ---------- */
+function capHTML(v,color){
+  if(!v)return`<div class="cap empty"></div>`;
+  if(v.t==="emoji")return`<div class="cap"><span class="e">${esc(v.ch)}</span></div>`;
+  const e=EL[v.z-1],len=e.en.length,fs=Math.min(13,100/(len*0.48));
+  return`<div class="cap ${color!==false?"c-"+e.cat:""}"><span class="z">${e.z}</span><span class="s">${e.s}</span><span class="nm" style="font-size:${fs.toFixed(1)}cqw">${e.en}</span></div>`;
+}
+const elv=s=>({t:"el",z:BY[s.toLowerCase()].z});
+const mini=arr=>`<span class="mini">${arr.map(s=>`<i class="c-${BY[s.toLowerCase()].cat}">${s}</i>`).join("")}</span>`;
+
+/* ---------- 원소기호로 쪼개기 ---------- */
+function splits(w,max=4){
+  w=w.toLowerCase();const out=[];
+  (function go(rest,acc){
+    if(acc.length>max)return;
+    if(!rest){out.push(acc);return}
+    for(const L of [1,2]){const p=rest.slice(0,L);if(p.length===L&&BY[p])go(rest.slice(L),[...acc,BY[p].s])}
+  })(w,[]);
+  return out.sort((a,b)=>a.length-b.length);
+}
+
+/* ---------- 로그인 ---------- */
+const heroEx=[["GENIUS"],["UNICORN"],["BANANA"],["NEBULA"],["SPARK"]];
+let hi=0;
+function heroTick(){
+  const w=heroEx[hi++%heroEx.length][0],sp=splits(w)[0],sl=[...sp.map(elv)];
+  const pad=["⭐","❤️","🍀","😊"];while(sl.length<4)sl.push({t:"emoji",ch:pad[sl.length]});
+  $("heroBoard").innerHTML=sl.map(v=>`<div class="hero-cap">${capHTML(v)}</div>`).join("");
+  $("heroWord").innerHTML=`${w}<small>${sp.join(" · ")}</small>`;
+}
+heroTick();setInterval(()=>{if(!$("login").classList.contains("hide"))heroTick()},2600);
+$("banPills").innerHTML=Array.from({length:CLASSES},(_,i)=>`<button class="pill" data-ban="${i+1}" aria-pressed="false">${i+1}반</button>`).join("");
+$("noPills").innerHTML=Array.from({length:MAXNO},(_,i)=>`<button class="pill" data-no="${i+1}" aria-pressed="false">${i+1}</button>`).join("");
+$("banPills").onclick=e=>{const b=e.target.closest("[data-ban]");if(!b)return;st.ban=+b.dataset.ban;$("banPills").querySelectorAll(".pill").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("noPills").onclick=e=>{const b=e.target.closest("[data-no]");if(!b)return;st.no=+b.dataset.no;$("noPills").querySelectorAll(".pill").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("startBtn").onclick=async()=>{
+  const n=$("nameIn").value.trim(),btn=$("startBtn");
+  if(!st.ban)return toast("반을 골라 주세요");
+  if(!st.no)return toast("번호를 골라 주세요");
+  if(!/^[가-힣]{2,5}$/.test(n))return toast("이름을 한글로 정확히 적어 주세요");
+  if(btn.disabled)return;
+  st.name=n;resetWork();
+  if(!API_URL)return enter();
+  btn.disabled=true;btn.textContent="확인 중…";
+  try{
+    const res=await api({action:"load",ban:st.ban,no:st.no,name:n});
+    if(!res.ok)return toast(res.msg||"잠시 뒤 다시 눌러 주세요");
+    if(res.status==="conflict")return msgBox("번호를 확인해 주세요",`${st.ban}반 ${st.no}번은 이미 <b>${esc(res.savedName)}</b> 이름으로 저장돼 있어요.<br>내 번호가 맞는지 다시 확인해 주세요.`);
+    st.locked=!!res.locked;
+    if(res.status==="mine")restore(res.data);
+    if(st.locked&&res.status!=="mine")return msgBox("이 반은 마감됐어요",`선생님이 ${st.ban}반을 완료해서 새로 저장할 수 없어요.<br>선생님께 말씀드려 주세요.`);
+    enter();
+    if(st.locked)return showDone(true);
+    if(res.status==="mine")toast("저장해 둔 키캡을 불러왔어요. 더 고칠 수 있어요");
+  }catch(err){toast("서버에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요")}
+  finally{btn.disabled=false;btn.textContent="시작하기"}
+};
+function enter(){
+  $("who").textContent=`2학년 ${st.ban}반 ${st.no}번 ${st.name}`;$("who").classList.remove("hide");
+  show("maker");renderAll();
+}
+function restore(d){
+  if(!d||!Array.isArray(d.slots))return;
+  st.slots=d.slots.map(s=>s.type==="el"&&EL[s.z-1]?{t:"el",z:s.z}:s.type==="emoji"?{t:"emoji",ch:s.ch}:null).concat([null,null,null,null]).slice(0,4);
+  st.word=d.word||"";st.splits=[];st.si=0;st.sel=0;
+}
+$("teacherBtn").onclick=()=>msgBox("선생님 페이지","반별 완료 현황과 A4 PDF 출력은 5단계에서 만들어요.");
+function goHome(){
+  closeModal();$("who").classList.add("hide");
+  st.ban=0;st.no=0;$("nameIn").value="";
+  document.querySelectorAll("#banPills .pill,#noPills .pill").forEach(x=>x.setAttribute("aria-pressed","false"));
+  resetWork();show("login");
+}
+$("homeBtn").onclick=goHome;$("homeBtn2").onclick=goHome;
+function show(id){["login","maker","done"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
+
+/* ---------- 탭 ---------- */
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b)setTab(b.dataset.tab)};
+function setTab(t){
+  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===t));
+  $("pWord").classList.toggle("hide",t!=="word");$("pInit").classList.toggle("hide",t!=="init");$("pTable").classList.toggle("hide",t!=="table");
+  if(t!=="table")st.picking=false;
+  ({word:renderWord,init:renderInit,table:renderTable})[t]();
+}
+
+/* ---------- 내 키캡 ---------- */
+function renderSlots(){
+  $("slots").innerHTML=st.slots.map((v,i)=>`<button class="slot ${i===st.sel?"sel":""}" data-i="${i}" aria-label="${i+1}번 칸"><span class="n">${i+1}</span>${capHTML(v)}</button>`).join("");
+  const wb=$("wordbar");
+  if(st.word){
+    const more=st.splits.length>1?`<button id="altBtn">🔄 다른 조합 ${st.si+1}/${st.splits.length}</button>`:"";
+    wb.innerHTML=`<span>${esc(st.word)}</span>${more}`;
+    if(more)$("altBtn").onclick=()=>{st.si=(st.si+1)%st.splits.length;fillSymbols(st.splits[st.si],st.word,st.splits,st.si)};
+  }else wb.innerHTML="";
+  $("toolTitle").textContent=`${st.sel+1}번 칸 꾸미기`;
+}
+$("slots").onclick=e=>{const b=e.target.closest(".slot");if(!b)return;st.sel=+b.dataset.i;renderSlots()};
+$("emo").innerHTML=EMOJI.map(c=>`<button data-c="${c}">${c}</button>`).join("");
+$("emo").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;st.slots[st.sel]={t:"emoji",ch:b.dataset.c};nextEmpty();renderSlots()};
+$("clearSlot").onclick=()=>{st.slots[st.sel]=null;renderSlots()};
+$("pickEl").onclick=()=>{setTab("table");st.picking=true;renderTable()};
+function nextEmpty(){const i=st.slots.findIndex(v=>!v);if(i>=0)st.sel=i}
+function fillSymbols(arr,word,all,si){
+  const keep=st.slots.slice(arr.length).map(v=>v&&v.t==="emoji"?v:null);
+  st.slots=[...arr.map(elv),...keep].slice(0,4);
+  st.word=word||"";st.splits=all||[arr];st.si=si||0;
+  st.sel=Math.min(arr.length,3);nextEmpty();renderSlots();
+  if(arr.length<4&&!st.slots.every(Boolean))toast(`남은 ${4-arr.length}칸은 이모지나 원소로 꾸며 보세요`);
+}
+function useWord(w){const sp=splits(w);if(!sp.length)return;fillSymbols(sp[0],w,sp,0)}
+
+/* ---------- 단어 탭 ---------- */
+function renderWord(){
+  const m=st.mode;
+  const head=`<div class="modes">
+   <button class="mode" data-m="quiz" aria-pressed="${m==="quiz"}"><b>🔮 심리테스트</b><small>6문항으로 나에게 맞는 단어 찾기</small></button>
+   <button class="mode" data-m="gacha" aria-pressed="${m==="gacha"}"><b>🎰 원소 가챠</b><small>캡슐을 돌려 랜덤 단어 뽑기</small></button>
+   <button class="mode" data-m="mine" aria-pressed="${m==="mine"}"><b>✏️ 내 단어 만들기</b><small>원하는 단어가 되는지 확인</small></button></div>`;
+  let body="";
+  if(m==="quiz")body=quizHTML();else if(m==="gacha")body=gachaHTML();else body=mineHTML();
+  $("pWord").innerHTML=head+`<div id="wBody">${body}</div>`;
+  if(m==="mine")bindMine();
+}
+$("pWord").onclick=e=>{
+  const md=e.target.closest(".mode");if(md){st.mode=md.dataset.m;renderWord();return}
+  const op=e.target.closest(".opt");if(op){QS[st.qi][1][+op.dataset.k][2].forEach(t=>st.score[t]=(st.score[t]||0)+1);st.qi++;if(st.qi>=QS.length)finishQuiz();renderWord();return}
+  const pu=e.target.closest("[data-put]");if(pu){useWord(pu.dataset.put);document.querySelectorAll(".brow").forEach(r=>r.classList.toggle("on",r.contains(pu)));return}
+  const ch=e.target.closest(".chip");if(ch){useWord(ch.dataset.w);document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===ch));return}
+  if(e.target.closest("#reQuiz")){st.qi=0;st.score={};st.qtype=null;renderWord();return}
+  const gf=e.target.closest("[data-g]");if(gf){st.gType=gf.dataset.g;renderWord();return}
+  if(e.target.closest("#spin"))spin();
+  if(e.target.closest("#takeG")&&st.gLast)useWord(st.gLast[0]);
+};
+function quizHTML(){
+  if(st.qtype)return resultHTML();
+  const [q,opts]=QS[st.qi];
+  return`<div class="qcard"><div class="dots">${QS.map((_,i)=>`<i class="${i<=st.qi?"on":""}"></i>`).join("")}</div>
+   <p class="note">질문 ${st.qi+1} / ${QS.length}</p><h3>${q}</h3>
+   <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span>${o[0]}</span>${o[1]}</button>`).join("")}</div></div>`;
+}
+function finishQuiz(){
+  const max=Math.max(...Object.values(st.score));const top=Object.keys(st.score).filter(k=>st.score[k]===max);
+  st.qtype=top[Math.floor(Math.random()*top.length)];
+}
+function resultHTML(){
+  const T=TYPES[st.qtype],list=BEST[st.qtype].map(w=>WORDS.find(x=>x[0]===w)).filter(Boolean);
+  return`<div class="result"><div><p>나의 원소 유형은</p><h3>${T.e} ${T.t}</h3><p>${T.d}</p>
+   <button class="ghost" id="reQuiz" style="margin-top:10px">다시 하기</button></div></div>
+   <p class="note" style="margin-bottom:10px">${T.lab} 유형 추천 단어 베스트 ${list.length} · 다른 단어는 원소 가챠에서 뽑을 수 있어요</p>
+   <div class="best">${list.map((w,i)=>{const sp=splits(w[0])[0],cs=sp.map(elv);while(cs.length<4)cs.push(null);
+     return`<div class="brow ${st.word===w[0]?"on":""}"><span class="rk">${i+1}</span><div><p class="bw"><b>${w[0]}</b><small>${esc(w[1])}</small></p><div class="bc">${cs.map(v=>`<div>${capHTML(v)}</div>`).join("")}</div></div><button class="put" data-put="${w[0]}">키캡에 넣기</button></div>`}).join("")}</div>`;
+}
+const GP=[[3,70],[26,72],[49,71],[72,69],[14,52],[38,54],[61,51],[25,33],[50,34],[6,30],[70,32],[38,14]],BC=["--metal","--trans","--semi","--non","--noble","--coral"];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function gachaHTML(){
+  if(!st.gPos)st.gPos=GP.map((_,i)=>i);const balls=GP.map((_,i)=>{const [l,t]=GP[st.gPos[i]];return`<i style="background:var(${BC[i%6]});left:${l}%;top:${t}%"></i>`}).join("");
+  const g=st.gLast;
+  const prize=g?`<div><p class="note">${TYPES[g[2]].e} ${TYPES[g[2]].lab} 유형</p><div class="w">${g[0]}</div>
+     <div class="caps">${splits(g[0])[0].map(s=>`<div style="width:76px">${capHTML(elv(s))}</div>`).join("")}</div>
+     <p style="margin:6px 0 12px;font-weight:700">${esc(g[1])}</p><button class="big" id="takeG" style="margin:0;height:56px">이걸로 할래!</button></div>`
+    :`<div><div style="font-size:60px">🎁</div><p style="font-weight:700">손잡이를 돌려 단어 캡슐을 뽑아 보세요!</p></div>`;
+  return`<div class="filt">${[["all","전체"],...Object.entries(TYPES).map(([k,v])=>[k,v.e+" "+v.lab])].map(([k,l])=>`<button data-g="${k}" aria-pressed="${st.gType===k}">${l}</button>`).join("")}</div>
+   <div class="gacha"><div><div class="mach" id="mach"><div class="globe">${balls}</div><div class="mbody"><div class="slotm"></div><span class="knob"></span></div><div class="tray"><span class="capsule ${g?"open":"hide"}" id="capsule" style="--cc:var(${st.gColor||"--coral"})"></span></div></div>
+   <button class="big" id="spin">🎰 돌리기!</button><p class="cnt" style="text-align:center">뽑은 횟수 ${st.gCount}번</p></div>
+   <div class="prize" id="prize">${prize}</div></div>`;
+}
+function spin(){
+  const btn=$("spin");if(btn.disabled)return;btn.disabled=true;
+  const pool=WORDS.filter(w=>st.gType==="all"||w[2]===st.gType),pick=pool[Math.floor(Math.random()*pool.length)];
+  const balls=[...document.querySelectorAll("#mach .globe i")],out=Math.floor(Math.random()*balls.length),next=shuf(GP.map((_,i)=>i));
+  const finish=()=>{st.gLast=pick;st.gCount++;st.gPos=next;st.gColor=BC[out%6];renderWord();const p=$("prize");if(p)p.classList.add("pop")};
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return finish();
+  $("mach").classList.add("shake");
+  balls.forEach((b,i)=>{
+    const [l,t]=GP[st.gPos[i]],tr=(x,y,r)=>`translate(${((x-l)/.24).toFixed(1)}%,${((y-t)/.24).toFixed(1)}%) rotate(${r}deg)`;
+    const kf=[{transform:tr(l,t,0)}];
+    for(let k=0;k<4;k++)kf.push({transform:tr(4+Math.random()*68,4+Math.random()*68,Math.round(Math.random()*720-360))});
+    if(i===out)kf.push({transform:tr(38,74,0)},{transform:tr(38,100,0),opacity:0});
+    else kf.push({transform:tr(GP[next[i]][0],GP[next[i]][1],0)});
+    b.animate(kf,{duration:1300,easing:"ease-in-out",fill:"forwards"});
+  });
+  const cap=$("capsule");
+  setTimeout(()=>{if(!cap.isConnected)return;cap.style.setProperty("--cc",`var(${BC[out%6]})`);cap.classList.remove("hide","open");
+    cap.animate([{transform:"translateY(-93px) scale(.4)",opacity:0,easing:"ease-out"},{offset:.15,transform:"translateY(-93px) scale(.8)",opacity:1,easing:"ease-in"},{offset:.55,transform:"translateY(0) scale(1)",easing:"ease-out"},{offset:.72,transform:"translateY(-24px)",easing:"ease-in"},{offset:.86,transform:"translateY(0)",easing:"ease-out"},{offset:.94,transform:"translateY(-6px)",easing:"ease-in"},{transform:"translateY(0)"}],{duration:850})},1200);
+  setTimeout(()=>{if(cap.isConnected)cap.classList.add("open")},2150);
+  setTimeout(finish,2550);
+}
+function mineHTML(){
+  return`<h3 style="font-size:24px">원소기호로 내 단어 만들기</h3><p class="note">영어 단어를 적으면 원소기호 4개 안으로 만들 수 있는지 바로 알려 줘요.</p>
+   <input class="inp" id="mineIn" maxlength="12" autocomplete="off" placeholder="예: CUTE, BACON, HERO" style="margin:14px 0;text-transform:uppercase;font-family:var(--fd)">
+   <div id="mineOut"></div>`;
+}
+function bindMine(){
+  const inp=$("mineIn"),out=$("mineOut");
+  inp.oninput=()=>{
+    const w=inp.value.replace(/[^a-z]/gi,"").toUpperCase();
+    if(!w){out.innerHTML="";return}
+    const sp=splits(w);
+    if(sp.length){out.innerHTML=`<p style="font-weight:800;font-size:19px">🎉 ${w}는 원소기호로 만들 수 있어요! (${sp.length}가지)</p>
+      <div class="chips">${sp.map((s,i)=>`<button class="chip" data-mine="${i}"><b>${s.join(" · ")}</b>${mini(s)}<small>원소 ${s.length}개${s.length<4?" + 꾸미기 "+(4-s.length)+"칸":""}</small></button>`).join("")}</div>`;
+      out.querySelectorAll("[data-mine]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();fillSymbols(sp[+b.dataset.mine],w,sp,+b.dataset.mine)});
+      return}
+    const bad=[...w.toLowerCase()].filter(c=>c==="j"||c==="q");
+    const long=splits(w,12).length;
+    out.innerHTML=`<p style="font-weight:800;font-size:19px">😢 ${w}는 아쉽게도 안 돼요</p><p class="note">${
+      bad.length?`J와 Q로 시작하는 원소기호는 없어요. 다른 단어로 바꿔 볼까요?`:long?`원소기호가 5개 이상 필요해요. 더 짧은 단어를 찾아 보세요.`:`이 글자 조합에 맞는 원소기호가 없어요. 철자를 하나 바꿔 보세요.`}</p>`;
+  };
+}
+
+/* ---------- 이니셜 탭 ---------- */
+const CHO="g kk n d tt r m b pp s ss  j jj ch k t p h".split(" ");
+const JUNG="a ae ya yae eo e yeo ye o wa wae oe yo u wo we wi yu eu ui i".split(" ");
+const JONG=["","k","k","k","n","n","n","t","l","k","m","l","l","l","p","l","m","p","p","t","t","ng","t","t","k","t","p","t"];
+function roma(ch,first){
+  if(first&&SURN[ch])return SURN[ch];
+  const c=ch.charCodeAt(0)-0xAC00;if(c<0||c>11171)return ch.toLowerCase();
+  return CHO[Math.floor(c/588)]+JUNG[Math.floor(c%588/28)]+JONG[c%28];
+}
+const ALT={g:["k"],k:["g"],d:["t"],t:["d"],b:["p"],p:["b"],r:["l"],l:["r"],j:["z","g","ch"],ch:["c"],s:["c"],h:[]};
+function soundCands(rom){
+  rom=rom.toLowerCase().replace(/[^a-z]/g,"");if(!rom)return[];
+  const vs=[rom];for(const k in ALT)if(rom.startsWith(k))ALT[k].forEach(a=>vs.push(a+rom.slice(k.length)));
+  const sc={};
+  EL.forEach(e=>{const s=e.s.toLowerCase();let best=0;
+    vs.forEach((v,vi)=>{const pen=vi?15:0;let x=0;
+      if(s.length===2&&v.startsWith(s))x=100;else if(s.length===1&&v[0]===s)x=85;
+      else if(s.length===2&&s[0]===v[0]&&v.indexOf(s[1],1)>0)x=70;else if(s[0]===v[0])x=40;
+      if(x)best=Math.max(best,x-pen)});
+    if(best)sc[e.s]=best});
+  let list=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]||BY[a.toLowerCase()].z-BY[b.toLowerCase()].z).slice(0,6).map(s=>({s,tag:sc[s]>=95?"소리 딱!":sc[s]>=80?"첫소리":sc[s]>=55?"비슷한 소리":"같은 글자"}));
+  if(!list.length&&SIMILAR[rom[0]])list=SIMILAR[rom[0]].map(s=>({s,tag:"비슷한 소리"}));
+  return list;
+}
+function letterCands(L){
+  L=(L||"").toLowerCase().replace(/[^a-z]/g,"").slice(0,1);if(!L)return[];
+  const list=[];if(BY[L])list.push({s:BY[L].s,tag:"딱 맞음"});
+  EL.filter(e=>e.s.length===2&&e.s[0].toLowerCase()===L&&e.z<=103).forEach(e=>list.push({s:e.s,tag:"같은 첫 글자"}));
+  if(!list.length&&SIMILAR[L])SIMILAR[L].forEach(s=>list.push({s,tag:"비슷한 소리"}));
+  return list.slice(0,6);
+}
+function prepSyl(){
+  const chars=[...st.name].slice(0,4);
+  st.syl=chars.map((ch,i)=>{const r=roma(ch,i===0);return{ch,rom:r,letter:r[0].toUpperCase()}});
+  st.sylPick=st.syl.map(()=>0);
+}
+function renderInit(){
+  if(!st.syl.length||st.syl.map(x=>x.ch).join("")!==[...st.name].slice(0,4).join(""))prepSyl();
+  const snd=st.iMode==="sound";
+  const rows=st.syl.map((x,i)=>{const cs=snd?soundCands(x.rom):letterCands(x.letter);
+    return`<div class="syl"><div class="k">${esc(x.ch)}</div>
+     <input data-i="${i}" class="${snd?"":"L"}" value="${esc(snd?x.rom:x.letter)}" maxlength="${snd?8:1}" aria-label="${esc(x.ch)} ${snd?"영어 소리":"이니셜"}">
+     <div class="cands">${cs.length?cs.map((c,k)=>`<button class="cand" data-i="${i}" data-k="${k}" aria-pressed="${st.sylPick[i]===k}">${capHTML(elv(c.s))}<small>${c.tag}</small></button>`).join(""):`<span class="note">맞는 원소가 없어요. 영어 소리를 바꿔 보세요.</span>`}</div></div>`}).join("");
+  $("pInit").innerHTML=`<h3 style="font-size:24px">${esc(st.name)}의 이니셜 키캡</h3>
+   <div class="seg"><button data-im="sound" aria-pressed="${snd}">🔊 소리 맞추기 (나 → Na)</button><button data-im="letter" aria-pressed="${!snd}">🔤 영문 이니셜 (K·N·E)</button></div>
+   <p class="note" style="margin:0 0 6px">${snd?"이름 글자의 영어 소리와 가장 비슷한 원소기호를 찾아요. 영어 철자는 직접 고칠 수 있어요.":"이름 첫 글자들로 원소기호를 찾아요. 한 글자 기호가 없으면 그 글자로 시작하는 기호를 보여 줘요."}</p>
+   ${rows}<button class="big" id="initGo">이니셜 키캡에 넣기</button>`;
+}
+$("pInit").onclick=e=>{
+  const m=e.target.closest("[data-im]");if(m){st.iMode=m.dataset.im;st.sylPick=st.syl.map(()=>0);renderInit();return}
+  const c=e.target.closest(".cand");if(c){st.sylPick[+c.dataset.i]=+c.dataset.k;c.parentNode.querySelectorAll(".cand").forEach(x=>x.setAttribute("aria-pressed",x===c));return}
+  if(e.target.closest("#initGo")){
+    const snd=st.iMode==="sound";
+    const arr=st.syl.map((x,i)=>{const cs=snd?soundCands(x.rom):letterCands(x.letter);return cs[st.sylPick[i]]&&cs[st.sylPick[i]].s}).filter(Boolean);
+    if(arr.length!==st.syl.length)return toast("모든 글자의 원소를 골라 주세요");
+    fillSymbols(arr,arr.join("·"),[arr],0);
+  }
+};
+$("pInit").addEventListener("change",e=>{
+  const inp=e.target.closest("input[data-i]");if(!inp)return;const i=+inp.dataset.i;
+  if(st.iMode==="sound")st.syl[i].rom=inp.value.toLowerCase();else st.syl[i].letter=inp.value.toUpperCase();
+  st.sylPick[i]=0;renderInit();
+});
+
+/* ---------- 주기율표 ---------- */
+function renderTable(){
+  const e=EL[st.tSel-1];
+  const cells=[];
+  for(let r=1;r<=10;r++){
+    if(r===8){cells.push(`<div class="gap"></div>`);continue}
+    for(let c=1;c<=18;c++){
+      const x=EL.find(q=>q.pos[0]===r&&q.pos[1]===c);
+      if(x)cells.push(`<button class="el c-${x.cat} ${st.tCat&&st.tCat!==x.cat?"dim":""} ${x.z===st.tSel?"on":""}" data-z="${x.z}" style="grid-row:${r>8?r-1:r};grid-column:${c}" aria-label="${x.en}"><small>${x.z}</small><b>${x.s}</b></button>`);
+      else if(c===3&&(r===6||r===7))cells.push(`<div class="el ph" style="grid-row:${r};grid-column:3">${r===6?"57–71":"89–103"}</div>`);
+    }
+  }
+  $("pTable").innerHTML=`${st.picking?`<div class="pickbar">👆 ${st.sel+1}번 칸에 넣을 원소를 눌러 주세요<button id="pickOff">그만</button></div>`:""}
+   <div class="info">${capHTML({t:"el",z:e.z})}<div><h3>${e.en} · ${e.ko}</h3><p>원자 번호 ${e.z} · ${CATS[e.cat]}</p></div>
+   <button class="ghost" id="putEl">${st.sel+1}번 칸에 넣기</button></div>
+   <div class="legend">${Object.entries(CATS).map(([k,v])=>`<button data-cat="${k}" aria-pressed="${st.tCat===k}"><i class="c-${k}"></i>${v}</button>`).join("")}</div>
+   <div class="ptab"><div class="pt">${cells.join("")}</div></div>
+   <p class="note">색 버튼을 누르면 그 성질의 원소만 밝게 보여요.</p>`;
+}
+$("pTable").onclick=ev=>{
+  const b=ev.target.closest(".el[data-z]");
+  if(b){st.tSel=+b.dataset.z;if(st.picking){putEl();return}renderTable();return}
+  const c=ev.target.closest("[data-cat]");if(c){st.tCat=st.tCat===c.dataset.cat?null:c.dataset.cat;renderTable();return}
+  if(ev.target.closest("#putEl"))putEl();
+  if(ev.target.closest("#pickOff")){st.picking=false;renderTable()}
+};
+function putEl(){
+  st.slots[st.sel]={t:"el",z:st.tSel};
+  toast(`${st.sel+1}번 칸에 ${EL[st.tSel-1].s} 넣었어요`);
+  if(st.picking){st.picking=false;nextEmpty()}
+  renderSlots();renderTable();
+}
+
+/* ---------- 저장 ---------- */
+$("saveBtn").onclick=()=>{
+  if(st.locked)return showDone(true);
+  if(!st.slots.every(Boolean))return toast("4칸을 모두 채워 주세요");
+  openModal(`<h3>이대로 저장할까요?</h3><div class="caps">${st.slots.map(v=>capHTML(v)).join("")}</div>
+   <p>${esc($("who").textContent)}</p><div class="row2"><button data-close>더 꾸밀래요</button><button class="go" id="doSave">저장</button></div>`);
+  $("doSave").onclick=doSave;
+};
+function payload(){
+  return{ban:st.ban,no:st.no,name:st.name,word:st.word,
+    slots:st.slots.map(v=>v.t==="el"?{type:"el",z:v.z,sym:EL[v.z-1].s,name:EL[v.z-1].en}:{type:"emoji",ch:v.ch})};
+}
+async function doSave(){
+  const b=$("doSave");if(b.disabled)return;
+  if(API_URL){
+    b.disabled=true;b.textContent="저장 중…";
+    try{
+      const res=await api({action:"save",...payload()});
+      if(!res.ok){
+        if(res.code==="locked"){st.locked=true;closeModal();return showDone(true)}
+        return msgBox("저장하지 못했어요",esc(res.msg||"잠시 뒤 다시 눌러 주세요"));
+      }
+    }catch(err){closeModal();return toast("저장에 실패했어요. 인터넷을 확인하고 다시 눌러 주세요")}
+  }
+  closeModal();showDone(false);
+}
+function showDone(locked){
+  const who=$("who").textContent;
+  $("doneCaps").innerHTML=st.slots.map(v=>capHTML(v)).join("");
+  $("doneTitle").textContent=locked?"키캡이 확정됐어요 🔒":"저장했어요! 🎉";
+  $("doneTxt").textContent=locked?`${who} · 선생님이 완료해서 더 고칠 수 없어요.`:`${who} · 선생님이 완료하기 전까지는 다시 고칠 수 있어요.`;
+  $("againBtn").classList.toggle("hide",locked);
+  $("demoNote").classList.toggle("hide",!!API_URL);
+  show("done");
+}
+$("againBtn").onclick=()=>{show("maker");renderAll()};
+
+/* ---------- 공통 ---------- */
+function openModal(h){$("mbox").innerHTML=h;$("modal").classList.remove("hide")}
+function closeModal(){$("modal").classList.add("hide")}
+function msgBox(t,html){openModal(`<h3>${esc(t)}</h3><p>${html}</p><div class="row2"><button class="go" data-close>확인</button></div>`)}
+$("modal").onclick=e=>{if(e.target===$("modal")||e.target.closest("[data-close]"))closeModal()};
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+function renderAll(){renderSlots();const t=document.querySelector(".tab[aria-selected=true]").dataset.tab;setTab(t)}
+}
+</script>
+</body>
+</html>
